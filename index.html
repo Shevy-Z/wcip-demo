@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="WCIP 微信客户调研平台演示原型" />
+    <title>WCIP 微信客户调研平台</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">W</div>
+          <div><strong>WCIP</strong><b>微信客户调研原型</b></div>
+        </div>
+        <nav class="nav" aria-label="主菜单">
+          <button class="nav-group"><span class="nav-icon">♙</span>权限管理<span>⌄</span></button>
+          <button class="nav-group"><span class="nav-icon">▣</span>问卷管理<span>⌄</span></button>
+          <button class="nav-group"><span class="nav-icon">◇</span>专营店售后评分管理<span>⌄</span></button>
+          <button class="nav-group"><span class="nav-icon">▧</span>线上申诉<span>⌄</span></button>
+          <button class="nav-group"><span class="nav-icon">▧</span>线上申诉审批<span>⌄</span></button>
+          <button class="nav-group"><span class="nav-icon">▦</span>素材管理<span>⌄</span></button>
+          <button class="nav-group"><span class="nav-icon">⌘</span>推送管理<span>⌄</span></button>
+          <button class="nav-group expanded"><span class="nav-icon">◔</span>统计报表<span>⌃</span></button>
+          <div class="nav-children">
+            <button class="nav-item" data-page="target">推送对象筛选</button>
+            <button class="nav-item" data-page="marketing">推送数据（营销）</button>
+            <button class="nav-item" data-page="review">点评数据</button>
+            <button class="nav-item">认证数据</button>
+            <button class="nav-item">销退数据</button>
+            <button class="nav-item">BI数据分析</button>
+            <button class="nav-item">SSI成绩表</button>
+            <button class="nav-item active" data-page="aftersales">推送数据（售后）</button>
+            <button class="nav-item">启辰推送数据</button>
+            <button class="nav-item">启辰点评数据</button>
+            <button class="nav-item">启辰认证数据</button>
+            <button class="nav-item">推送数据（保险）</button>
+            <button class="nav-item">点评数据（保险）</button>
+            <button class="nav-item">潜客推送数据</button>
+            <button class="nav-item">潜客点评数据</button>
+            <button class="nav-item">日产满意度推送</button>
+            <button class="nav-item">ARIYA推送数据</button>
+            <button class="nav-item">ARIYA点评数据</button>
+            <button class="nav-item">日产SSI点评数据</button>
+            <button class="nav-item">随手评点评数据</button>
+            <button class="nav-item">英菲尼迪推送数据</button>
+            <button class="nav-item">英菲尼迪点评数据</button>
+          </div>
+        </nav>
+      </aside>
+
+      <div class="main-area">
+        <header class="topbar">
+          <button class="menu-toggle" id="menuToggle" aria-label="展开或收起菜单">☰</button>
+          <div class="admin"><div class="avatar" aria-hidden="true">W</div><div><strong>演示模式</strong><span>虚构示例数据</span></div></div>
+        </header>
+        <main id="content"></main>
+        <footer>WCIP · 交互演示</footer>
+      </div>
+    </div>
+
+    <template id="target-template">
+      <section class="page page-target">
+        <div class="steps">
+          <div class="step done"><i>✓</i><span>选择推送内容</span></div>
+          <div class="step current"><i>2</i><span>选择推送对象</span></div>
+          <div class="step"><i>3</i><span>选择推送方式</span></div>
+          <div class="step"><i>4</i><span>选择推送时间</span></div>
+          <div class="step"><i>5</i><span>确认信息</span></div>
+          <div class="step"><i>6</i><span>完成</span></div>
+        </div>
+        <form class="target-card" id="targetForm">
+          <div class="target-type"><b>* 推送对象：</b><label><input type="radio" name="type" checked /> 保客</label><label><input type="radio" name="type" /> 潜客</label><label><input type="radio" name="type" /> 固定名单</label></div>
+          <div class="section-title"><span>基础人群条件</span></div>
+          <div class="form-grid">
+            <label class="field-label">性别：</label><div class="control inline"><label><input type="checkbox" /> 男</label><label><input type="checkbox" /> 女</label></div>
+            <label class="field-label">厂家卡级别：</label><div class="control inline wrap"><label><input type="checkbox" /> 会员普卡</label><label><input type="checkbox" /> 体验卡</label><label><input type="checkbox" /> 黑卡</label><label><input type="checkbox" /> 员工卡</label><label><input type="checkbox" /> 铂金卡</label><label><input type="checkbox" /> 会员金卡</label><label><input type="checkbox" /> 会员银卡</label></div>
+            <label class="field-label">年龄：</label><div class="control range"><input placeholder="请输入" inputmode="numeric" /><span>至</span><input placeholder="请输入" inputmode="numeric" /></div>
+            <label class="field-label">身份证地址：</label><div class="control"><select><option>请选择</option><option>北京市</option><option>上海市</option><option>广东省</option></select><button type="button" class="dash-button">＋ 添加身份证地址</button></div>
+            <label class="field-label">车系：</label><div class="control"><select><option>请选择</option><option>轩逸</option><option>天籁</option><option>逍客</option><option>奇骏</option></select></div>
+            <label class="field-label">车型：</label><div class="control"><select><option>请选择</option><option>经典款</option><option>智享版</option><option>旗舰版</option></select></div>
+            <label class="field-label">VIN尾号：</label><div class="control inline digits"></div>
+            <label class="field-label">订单类型：</label><div class="control inline wrap"><label><input type="checkbox" /> 一般客户订单-一般销售订单</label><label><input type="checkbox" /> 一般客户订单-二级网点</label><label><input type="checkbox" /> 大客户订单</label><label><input type="checkbox" /> 调拨销售</label></div>
+          </div>
+
+          <div class="section-title new-fields"><span>订单与服务属性</span><em>新增字段</em></div>
+          <div class="form-grid highlighted-fields">
+            <label class="field-label">上门取送车：</label><div class="control inline"><label><input type="radio" name="pickup" /> 是</label><label><input type="radio" name="pickup" /> 否</label></div>
+            <label class="field-label">是否预约：</label><div class="control inline"><label><input type="radio" name="booking" /> 是</label><label><input type="radio" name="booking" /> 否</label></div>
+            <label class="field-label">是否车牌识别：</label><div class="control inline"><label><input type="radio" name="plate" /> 是</label><label><input type="radio" name="plate" /> 否</label></div>
+            <label class="field-label">是否商城订单：</label><div class="control inline"><label><input type="radio" name="mallOrder" /> 是</label><label><input type="radio" name="mallOrder" /> 否</label></div>
+            <label class="field-label">商城订单渠道：</label><div class="control"><select><option>请选择</option><option>抖音电商</option><option>日产小程序</option><option>日产官网</option></select></div>
+            <label class="field-label">商城订单来源：</label><div class="control inline"><label><input type="checkbox" /> 公域</label><label><input type="checkbox" /> 私域</label></div>
+            <label class="field-label">业务类别名称：</label><div class="control"><select><option>请选择</option><option>正常维修</option><option>定期保养</option><option>保险</option></select></div>
+            <label class="field-label">新业务类别名称：</label><div class="control"><select><option>请选择</option><option>保养</option><option>保修</option><option>事故维修</option><option>一般维修</option></select></div>
+            <label class="field-label">最大新业务类别名称：</label><div class="control"><select><option>请选择</option><option>保养</option><option>保修</option><option>事故维修</option><option>一般维修</option></select></div>
+          </div>
+
+          <div class="section-title"><span>维修与用户条件</span></div>
+          <div class="form-grid">
+            <label class="field-label">事件类型：</label><div class="control inline"><label><input type="checkbox" checked /> 维修事件</label><label><input type="checkbox" /> 保险事件</label></div>
+            <label class="field-label">维修专营店品牌：</label><div class="control inline"><label><input type="checkbox" /> 日产</label><label><input type="checkbox" /> 启辰</label></div>
+            <label class="field-label">维修结算专营店：</label><div class="control"><select><option>请选择专营店</option></select><div class="upload-row"><button type="button" class="dash-button">⇧ 上传专营店名单</button><button type="button" class="secondary-btn">⇩ 点击下载模板</button></div></div>
+            <label class="field-label">维修结算时间：</label><div class="control range"><input type="date" /><span>至</span><input type="date" /></div>
+            <label class="field-label">维修结算状态：</label><div class="control inline"><label><input type="checkbox" /> 已结清</label><label><input type="checkbox" /> 已结算</label><label><input type="checkbox" /> 未结算</label></div>
+            <label class="field-label">是否勾选感心服务：</label><div class="control inline"><label><input type="radio" name="care" /> 是</label><label><input type="radio" name="care" /> 否</label></div>
+            <label class="field-label">是否认证用户：</label><div class="control inline"><label><input type="radio" name="verified" /> 是</label><label><input type="radio" name="verified" /> 否</label><small>不选择默认拉取全部数据（包含已认证和未认证数据）</small></div>
+            <label class="field-label">是否二网用户：</label><div class="control inline"><label><input type="radio" name="secondNet" /> 是</label><label><input type="radio" name="secondNet" /> 否</label></div>
+            <label class="field-label">行驶里程：</label><div class="control"><label class="switch"><input type="checkbox" /><span></span>关</label></div>
+            <label class="field-label">是否投诉用户：</label><div class="control inline"><label><input type="radio" name="complaint" /> 是</label><label><input type="radio" name="complaint" /> 否</label></div>
+          </div>
+          <div class="form-actions"><button type="button" class="secondary-btn">上一步</button><button type="submit" class="primary-btn">下一步</button></div>
+        </form>
+      </section>
+    </template>
+
+    <template id="review-template">
+      <section class="page">
+        <div class="card filter-card review-filter">
+          <label>问卷标题：<input id="reviewTitle" placeholder="请输入" /></label>
+          <label>问卷ID：<input id="reviewId" placeholder="请输入" /></label>
+          <div class="filter-actions"><button class="secondary-btn" data-reset="review">重置</button><button class="primary-btn" data-search="review">查询</button></div>
+        </div>
+        <div class="card table-card">
+          <div class="table-scroll"><table><thead><tr><th>问卷ID</th><th>问卷标题</th><th>问卷类型</th><th>业务类型</th><th>操作</th></tr></thead><tbody id="reviewRows"></tbody></table></div>
+          <div class="pagination" id="reviewPagination"></div>
+        </div>
+      </section>
+    </template>
+
+    <template id="aftersales-template">
+      <section class="page">
+        <div class="card filter-card aftersales-filter">
+          <label>任务名：<input id="taskName" placeholder="请输入" /></label>
+          <label>推送ID：<input id="pushId" placeholder="请输入" /></label>
+          <div class="filter-actions"><button class="secondary-btn" data-reset="aftersales">重置</button><button class="primary-btn" data-search="aftersales">查询</button></div>
+        </div>
+        <div class="card table-card">
+          <div class="table-scroll"><table><thead><tr><th>推送ID</th><th>任务名</th><th>问卷标题</th><th>问卷类型</th><th>任务类型</th><th>定时推送时间</th><th>状态</th><th>操作</th></tr></thead><tbody id="aftersalesRows"></tbody></table></div>
+          <div class="pagination" id="aftersalesPagination"></div>
+        </div>
+      </section>
+    </template>
+
+    <template id="detail-template">
+      <section class="page detail-page">
+        <div class="page-title-row"><button class="back-btn" data-page="aftersales">‹ 返回推送数据（售后）</button><div><h1>推送明细</h1><p id="detailTaskTitle">推送任务 #2536</p></div></div>
+        <div class="card detail-filter">
+          <label class="wide">专营店：<select data-match="维修结算专营店简称"><option value="">请选择专营店</option><option>演示专营店</option></select></label>
+          <div class="detail-filter-grid">
+            <div class="date-filter" data-date="推送时间">推送时间：<input type="date" aria-label="推送开始日期" /> 至 <input type="date" aria-label="推送结束日期" /></div>
+            <div class="date-filter" data-date="交车日期">交车时间：<input type="date" aria-label="交车开始日期" /> 至 <input type="date" aria-label="交车结束日期" /></div>
+            <div class="date-filter" data-date="维修结算日期">回厂结算时间：<input type="date" aria-label="结算开始日期" /> 至 <input type="date" aria-label="结算结束日期" /></div>
+            <label>VIN：<input data-match="车辆VIN码" /></label><label>union_id：<input data-match="unionId" /></label>
+            <label>推送状态：<select data-match="推送状态"><option value="">全部</option><option>未推送</option><option>推送成功</option><option>推送失败</option></select></label>
+            <label>推送id：<input data-match="推送id" /></label>
+          </div>
+          <div class="detail-buttons"><span>推送成功0条，推送失败0</span><button class="primary-btn" data-search="detail">⌕ 查询</button><button class="secondary-btn" id="exportBtn">⇩ 导出</button></div>
+        </div>
+        <div class="card table-card detail-card">
+          <div class="table-tools"><button title="刷新" id="refreshBtn">↻</button><button title="密度">↕</button><button title="设置">⚙</button></div>
+          <div class="table-scroll detail-scroll"><table class="detail-table"><thead id="detailHead"></thead><tbody id="detailRows"></tbody></table></div>
+          <div class="pagination" id="detailPagination"></div>
+        </div>
+      </section>
+    </template>
+
+    <template id="review-detail-template">
+      <section class="page detail-page">
+        <div class="page-title-row"><button class="back-btn" data-page="review">‹ 返回点评数据</button><div><h1>点评明细</h1><p id="reviewDetailTitle">问卷 #1288</p></div></div>
+        <div class="card detail-filter review-detail-filter">
+          <label class="wide">专营店：<select data-match="维修结算专营店简称"><option value="">请选择专营店</option><option>演示专营店</option></select></label>
+          <div class="detail-filter-grid review-detail-grid">
+            <div class="date-filter" data-date="点评时间">点评时间：<input type="date" aria-label="点评开始日期" /> 至 <input type="date" aria-label="点评结束日期" /></div>
+            <div class="date-filter" data-date="推送时间">推送时间：<input type="date" aria-label="推送开始日期" /> 至 <input type="date" aria-label="推送结束日期" /></div>
+            <div class="date-filter" data-date="交车日期">交车时间：<input type="date" aria-label="交车开始日期" /> 至 <input type="date" aria-label="交车结束日期" /></div>
+            <div class="date-filter" data-date="维修结算日期">回厂结算时间：<input type="date" aria-label="结算开始日期" /> 至 <input type="date" aria-label="结算结束日期" /></div>
+            <label>VIN：<input data-match="车辆VIN码" /></label>
+            <label>union_id：<input data-match="union_id" /></label>
+            <label>推送id：<input data-match="推送任务id" /></label>
+          </div>
+          <div class="detail-buttons"><button class="primary-btn" data-search="review-detail">⌕ 查询</button><button class="secondary-btn" id="reviewExportBtn">⇩ 导出</button></div>
+        </div>
+        <div class="card table-card detail-card">
+          <div class="table-tools"><button title="刷新" id="reviewRefreshBtn">↻</button><button title="密度">↕</button><button title="设置">⚙</button></div>
+          <div class="table-scroll detail-scroll"><table class="detail-table review-detail-table"><thead id="reviewDetailHead"></thead><tbody id="reviewDetailRows"></tbody></table></div>
+          <div class="pagination" id="reviewDetailPagination"></div>
+        </div>
+      </section>
+    </template>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
