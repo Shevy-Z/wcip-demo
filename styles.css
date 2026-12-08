@@ -61,16 +61,21 @@ input::placeholder { color: #c6cbd2; }
 .task-table .task-time { width: 170px; }
 .task-table .task-status { width: 94px; }
 .task-table td { height: 68px; }
-.task-form { min-height: 335px; display: grid; place-items: center; padding: 42px; }
-.task-form-grid { display: grid; grid-template-columns: max-content minmax(295px, 370px); gap: 20px 8px; align-items: start; }
-.task-form-grid > label { text-align: right; line-height: 42px; }
+.task-content-page > .steps { min-height: 64px; margin-bottom: 30px; padding-inline: 20px; }
+.task-content-page .step:last-child { flex: 0 0 auto; }
+.task-content-page .step:not(:last-child)::after { margin-inline: clamp(6px, 1vw, 16px); }
+.task-content-page .step i { flex: 0 0 26px; width: 26px; height: 26px; }
+.task-form { min-height: 336px; display: grid; place-items: center; padding: 48px 32px 32px; }
+.task-form-grid { display: grid; grid-template-columns: max-content 300px; gap: 24px 8px; align-items: start; }
+.task-form-grid input { height: 36px; }
+.task-form-grid > label { text-align: right; line-height: 36px; }
 .required-mark, .task-form-error { color: #c52938; }
 .task-form-error { margin: 7px 0 0; font-size: 14px; }
 .task-form-actions { grid-column: 2; }
 .questionnaire-picker { min-width: 0; position: relative; }
 .questionnaire-picker input { width: 100%; padding-right: 32px; }
 .picker-chevron { position: absolute; top: 9px; right: 12px; color: #7f8997; pointer-events: none; }
-.questionnaire-options { position: absolute; z-index: 5; inset: 46px auto auto 0; width: max-content; min-width: 100%; max-width: 520px; max-height: 280px; overflow-y: auto; background: white; border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 9px 24px #17284526; }
+.questionnaire-options { position: absolute; z-index: 5; inset: 40px auto auto 0; width: max-content; min-width: 100%; max-width: 520px; max-height: 280px; overflow-y: auto; background: white; border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 9px 24px #17284526; }
 .questionnaire-option { display: block; width: 100%; padding: 9px 12px; text-align: left; border: 0; background: white; font-size: 14px; cursor: pointer; }
 .questionnaire-option:hover,.questionnaire-option.is-highlighted { background: #edf3ff; }
 .questionnaire-empty { padding: 10px 12px; color: #647080; font-size: 14px; }

@@ -204,7 +204,7 @@ function renderTasks() {
   };
   document.querySelectorAll('[data-new-task]').forEach(button => button.addEventListener('click', () => {
     state.taskDraft = { type: button.dataset.newTask };
-    navigate('task-content');
+    navigate('new-task');
   }));
   draw();
 }
@@ -224,8 +224,8 @@ function renderWizardSteps(current) {
   document.querySelector('[data-wizard]').replaceWith(steps);
 }
 
-function renderTaskContent() {
-  pageTemplate('task-content');
+function renderNewTask() {
+  pageTemplate('new-task');
   setActiveNav('tasks');
   renderWizardSteps(1);
   const form = document.querySelector('#taskContentForm');
@@ -321,7 +321,7 @@ function renderTaskContent() {
       return;
     }
     state.taskDraft = { ...state.taskDraft, name, questionnaire: selected };
-    navigate('target');
+    navigate('task-content');
   });
 }
 
@@ -414,8 +414,8 @@ function navigate(page, params = {}, updateHistory = true) {
 }
 
 function renderPage(page, params) {
-  if (page === 'task-content') renderTaskContent();
-  else if (page === 'target') renderTarget();
+  if (page === 'new-task') renderNewTask();
+  else if (page === 'task-content' || page === 'target') renderTarget();
   else if (page === 'review') renderReview();
   else if (page === 'detail') renderDetail(params);
   else if (page === 'review-detail') renderReviewDetail(params);
