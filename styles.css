@@ -21,6 +21,8 @@ button { cursor: pointer; }
 .nav button { border: 0; width: 100%; color: inherit; background: transparent; text-align: left; }
 .nav-group { height: 59px; padding: 0 22px; display: grid; grid-template-columns: 28px 1fr auto; align-items: center; font-size: 15px; }
 .nav-group.expanded { color: #fff; font-weight: 600; }
+.nav-caret::before { content: "⌄"; }
+.nav-group.expanded .nav-caret::before { content: "⌃"; }
 .nav-icon { color: #9fabb7; font-size: 18px; }
 .nav-children { background: #101f36; }
 .nav-item { height: 47px; padding: 0 0 0 48px; font-size: 14px; }
@@ -50,6 +52,28 @@ input::placeholder { color: #c6cbd2; }
 .secondary-btn:hover,.back-btn:hover { border-color: var(--blue); color: var(--blue); }
 .table-card { margin-top: 18px; padding: 18px 20px 22px; }
 .table-scroll { overflow-x: auto; }
+.task-actions { display: flex; gap: 20px; padding: 20px; }
+.task-actions span { font-size: 18px; }
+.task-table { min-width: 940px; }
+.task-table .task-id { width: 76px; }
+.task-table .task-title { width: 19%; }
+.task-table .task-kind { width: 13%; }
+.task-table .task-time { width: 170px; }
+.task-table .task-status { width: 94px; }
+.task-table td { height: 68px; }
+.task-form { min-height: 335px; display: grid; place-items: center; padding: 42px; }
+.task-form-grid { display: grid; grid-template-columns: max-content minmax(295px, 370px); gap: 20px 8px; align-items: start; }
+.task-form-grid > label { text-align: right; line-height: 42px; }
+.required-mark, .task-form-error { color: #c52938; }
+.task-form-error { margin: 7px 0 0; font-size: 14px; }
+.task-form-actions { grid-column: 2; }
+.questionnaire-picker { min-width: 0; position: relative; }
+.questionnaire-picker input { width: 100%; padding-right: 32px; }
+.picker-chevron { position: absolute; top: 9px; right: 12px; color: #7f8997; pointer-events: none; }
+.questionnaire-options { position: absolute; z-index: 5; inset: 46px auto auto 0; width: max-content; min-width: 100%; max-width: 520px; max-height: 280px; overflow-y: auto; background: white; border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 9px 24px #17284526; }
+.questionnaire-option { display: block; width: 100%; padding: 9px 12px; text-align: left; border: 0; background: white; font-size: 14px; cursor: pointer; }
+.questionnaire-option:hover,.questionnaire-option.is-highlighted { background: #edf3ff; }
+.questionnaire-empty { padding: 10px 12px; color: #647080; font-size: 14px; }
 table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 th { background: #fafafa; font-weight: 600; text-align: left; color: #252a31; }
 th, td { padding: 17px 14px; border-bottom: 1px solid var(--line); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 56px; }

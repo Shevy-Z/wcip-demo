@@ -21,10 +21,18 @@
           <button class="nav-group"><span class="nav-icon">▧</span>线上申诉<span>⌄</span></button>
           <button class="nav-group"><span class="nav-icon">▧</span>线上申诉审批<span>⌄</span></button>
           <button class="nav-group"><span class="nav-icon">▦</span>素材管理<span>⌄</span></button>
-          <button class="nav-group"><span class="nav-icon">⌘</span>推送管理<span>⌄</span></button>
-          <button class="nav-group expanded"><span class="nav-icon">◔</span>统计报表<span>⌃</span></button>
-          <div class="nav-children">
-            <button class="nav-item" data-page="target">推送对象筛选</button>
+          <button class="nav-group expanded" aria-expanded="true" aria-controls="pushNav"><span class="nav-icon">⌘</span>推送管理<span class="nav-caret" aria-hidden="true"></span></button>
+          <div class="nav-children" id="pushNav">
+            <button class="nav-item" data-page="tasks">任务列表</button>
+            <button class="nav-item">推送免打扰规则</button>
+            <button class="nav-item">启辰任务列表</button>
+            <button class="nav-item">ARIYA任务列表</button>
+            <button class="nav-item">保险任务列表</button>
+            <button class="nav-item">推送黑名单</button>
+            <button class="nav-item">英菲任务列表</button>
+          </div>
+          <button class="nav-group expanded" aria-expanded="true" aria-controls="reportsNav"><span class="nav-icon">◔</span>统计报表<span class="nav-caret" aria-hidden="true"></span></button>
+          <div class="nav-children" id="reportsNav">
             <button class="nav-item" data-page="marketing">推送数据（营销）</button>
             <button class="nav-item" data-page="review">点评数据</button>
             <button class="nav-item">认证数据</button>
@@ -60,11 +68,29 @@
       </div>
     </div>
 
-    <template id="target-template">
-      <section class="page page-target">
-        <div class="steps">
-          <div class="step done"><i>✓</i><span>选择推送内容</span></div>
-          <div class="step current"><i>2</i><span>选择推送对象</span></div>
+    <template id="tasks-template">
+      <section class="page" aria-label="任务列表">
+        <div class="card task-actions">
+          <button class="primary-btn" data-new-task="首次推送"><span aria-hidden="true">＋</span> 新建推送任务</button>
+          <button class="primary-btn" data-new-task="延期推送"><span aria-hidden="true">＋</span> 新建延期推送任务</button>
+        </div>
+        <div class="card table-card">
+          <div class="table-scroll">
+            <table class="task-table" aria-label="推送任务">
+              <colgroup><col class="task-id"><col class="task-title"><col class="task-id"><col class="task-title"><col class="task-kind"><col class="task-kind"><col class="task-time"><col class="task-status"></colgroup>
+              <thead><tr><th scope="col">推送id</th><th scope="col">任务名</th><th scope="col">问卷ID</th><th scope="col">问卷名称</th><th scope="col">问卷类型</th><th scope="col">任务类型</th><th scope="col">定时推送时间</th><th scope="col">状态</th></tr></thead>
+              <tbody id="taskRows"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="taskPagination"></div>
+        </div>
+      </section>
+    </template>
+
+    <template id="wizard-steps">
+        <div class="steps" aria-label="任务步骤">
+          <div class="step"><i>1</i><span>选择推送内容</span></div>
+          <div class="step"><i>2</i><span>选择推送对象</span></div>
           <div class="step"><i>3</i><span>选择推送方式</span></div>
           <div class="step"><i>4</i><span>选择推送时间</span></div>
           <div class="step"><i>5</i><span>确认信息</span></div>
@@ -83,7 +109,31 @@
             <label class="field-label">VIN尾号：</label><div class="control inline digits"></div>
             <label class="field-label">订单类型：</label><div class="control inline wrap"><label><input type="checkbox" /> 一般客户订单-一般销售订单</label><label><input type="checkbox" /> 一般客户订单-二级网点</label><label><input type="checkbox" /> 大客户订单</label><label><input type="checkbox" /> 调拨销售</label></div>
           </div>
+    </template>
 
+    <template id="task-content-template">
+      <section class="page task-content-page" aria-label="选择推送内容">
+        <div data-wizard="1"></div>
+        <form class="card task-form" id="taskContentForm">
+          <div class="task-form-grid">
+            <label for="newTaskName"><span class="required-mark" aria-hidden="true">*</span> 任务名：</label>
+            <input id="newTaskName" placeholder="请输入任务名" maxlength="80" required />
+            <label for="questionnaireInput"><span class="required-mark" aria-hidden="true">*</span> 推送问卷：</label>
+            <div class="questionnaire-picker">
+              <input id="questionnaireInput" role="combobox" aria-required="true" aria-autocomplete="list" aria-controls="questionnaireOptions" aria-expanded="false" autocomplete="off" placeholder="请选择推送问卷" />
+              <span class="picker-chevron" aria-hidden="true">⌄</span>
+              <div class="questionnaire-options" id="questionnaireOptions" role="listbox" aria-label="推送问卷选项" hidden></div>
+              <p class="task-form-error" id="questionnaireError" role="alert" hidden></p>
+            </div>
+            <div class="task-form-actions"><button type="submit" class="primary-btn">下一步</button></div>
+          </div>
+        </form>
+      </section>
+    </template>
+
+    <template id="target-template">
+      <section class="page page-target" aria-label="选择推送对象">
+        <div data-wizard="2"></div>
           <div class="section-title new-fields"><span>订单与服务属性</span><em>新增字段</em></div>
           <div class="form-grid highlighted-fields">
             <label class="field-label">上门取送车：</label><div class="control inline"><label><input type="radio" name="pickup" /> 是</label><label><input type="radio" name="pickup" /> 否</label></div>
@@ -110,7 +160,7 @@
             <label class="field-label">行驶里程：</label><div class="control"><label class="switch"><input type="checkbox" /><span></span>关</label></div>
             <label class="field-label">是否投诉用户：</label><div class="control inline"><label><input type="radio" name="complaint" /> 是</label><label><input type="radio" name="complaint" /> 否</label></div>
           </div>
-          <div class="form-actions"><button type="button" class="secondary-btn">上一步</button><button type="submit" class="primary-btn">下一步</button></div>
+          <div class="form-actions"><button type="button" class="secondary-btn" data-page="task-content">上一步</button><button type="submit" class="primary-btn">下一步</button></div>
         </form>
       </section>
     </template>

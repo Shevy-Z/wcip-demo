@@ -1,6 +1,6 @@
 const content = document.querySelector('#content');
 const toast = document.querySelector('#toast');
-const state = { reviewPage: 1, aftersalesPage: 1 };
+const state = { reviewPage: 1, aftersalesPage: 1, tasksPage: 1, taskDraft: {} };
 
 const reviewData = [
   [1288,'测试1231','售后问卷','满意度'], [1284,'测试202609141050','销售问卷','满意度'],
@@ -38,6 +38,24 @@ const aftersalesData = [
   [2489,'售后问卷有效期测试2','售后问卷有效期测试2','售后问卷','首次推送','-','已完成'],
   [2483,'测试2602090839','测试2602090839','售后问卷','首次推送','-','未开启'],
   [2481,'客户回访测试','服务体验问卷','售后问卷','再次推送','-','未开启']
+];
+
+const firstQuestionnaire = [1289, '测试失使用问卷1', '售后问卷'];
+const featuredQuestionnaireIds = [1284, 1280, 1279, 1278, 1277, 1264, 1260];
+const questionnaireOptions = [
+  firstQuestionnaire,
+  ...featuredQuestionnaireIds.map(id => reviewData.find(row => row[0] === id)),
+  ...reviewData.filter(row => !featuredQuestionnaireIds.includes(row[0]))
+];
+
+const taskData = [
+  [2537, firstQuestionnaire[1], 1289, firstQuestionnaire[1], '售后问卷', '首次推送', '-', '开启中'],
+  [2536, '测试1231', 1288, '测试1231', '售后问卷', '首次推送', '-', '未开启'],
+  [2531, '测试202609141050', 1281, '测试202609141050', '销售问卷', '首次推送', '2026-09-30 10:54:00', '未开启'],
+  ...aftersalesData.slice(1).map(([pushId, task, title, type, kind, time, status]) => {
+    const questionnaire = questionnaireOptions.find(row => row[1] === title && row[2] === type);
+    return [pushId, task, questionnaire ? questionnaire[0] : '-', title, type, kind, time, status];
+  })
 ];
 
 const detailGroups = [
@@ -105,7 +123,23 @@ function pageTemplate(name) {
 }
 
 function setActiveNav(page) {
-  document.querySelectorAll('.nav-item').forEach(btn => btn.classList.toggle('active', btn.dataset.page === page));
+  document.querySelectorAll('.nav-item').forEach(button => {
+    const active = button.dataset.page === page;
+    button.classList.toggle('active', active);
+    if (active) {
+      button.setAttribute('aria-current', 'page');
+      const group = button.closest('.nav-children');
+      setNavGroup(document.querySelector(`[aria-controls="${group.id}"]`), true);
+    } else {
+      button.removeAttribute('aria-current');
+    }
+  });
+}
+
+function setNavGroup(button, expanded) {
+  button.setAttribute('aria-expanded', String(expanded));
+  button.classList.toggle('expanded', expanded);
+  document.getElementById(button.getAttribute('aria-controls')).hidden = !expanded;
 }
 
 function pagination(container, total, page, onChange) {
@@ -151,11 +185,156 @@ function renderAftersales() {
   draw();
 }
 
+function renderTasks() {
+  pageTemplate('tasks');
+  setActiveNav('tasks');
+  const rows = document.querySelector('#taskRows');
+  const pager = document.querySelector('#taskPagination');
+  const draw = () => {
+    const start = (state.tasksPage - 1) * 20;
+    rows.innerHTML = taskData.slice(start, start + 20).map(task => {
+      const status = task[7];
+      const statusClass = status === '开启中' ? 'running' : status === '已完成' ? 'done' : '';
+      return `<tr>${task.slice(0, 7).map(cell => `<td>${cell}</td>`).join('')}<td><span class="status ${statusClass}">${status}</span></td></tr>`;
+    }).join('');
+    pagination(pager, taskData.length, state.tasksPage, page => {
+      state.tasksPage = page;
+      draw();
+    });
+  };
+  document.querySelectorAll('[data-new-task]').forEach(button => button.addEventListener('click', () => {
+    state.taskDraft = { type: button.dataset.newTask };
+    navigate('task-content');
+  }));
+  draw();
+}
+
+function renderWizardSteps(current) {
+  const steps = document.querySelector('#wizard-steps').content.cloneNode(true);
+  steps.querySelectorAll('.step').forEach((step, index) => {
+    if (index + 1 === current) {
+      step.classList.add('current');
+      step.setAttribute('aria-current', 'step');
+    }
+    if (index + 1 < current) {
+      step.classList.add('done');
+      step.querySelector('i').textContent = '✓';
+    }
+  });
+  document.querySelector('[data-wizard]').replaceWith(steps);
+}
+
+function renderTaskContent() {
+  pageTemplate('task-content');
+  setActiveNav('tasks');
+  renderWizardSteps(1);
+  const form = document.querySelector('#taskContentForm');
+  const nameInput = document.querySelector('#newTaskName');
+  const input = document.querySelector('#questionnaireInput');
+  const list = document.querySelector('#questionnaireOptions');
+  const error = document.querySelector('#questionnaireError');
+  const label = ([id, title, type]) => `${id}-${type}-${title}`;
+  let selected = state.taskDraft.questionnaire;
+  let matches = questionnaireOptions;
+  let highlighted = -1;
+  nameInput.value = state.taskDraft.name || '';
+  input.value = selected ? label(selected) : '';
+
+  function close() {
+    list.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+  }
+
+  function open(query = '') {
+    matches = questionnaireOptions.filter(row => label(row).toLowerCase().includes(query.toLowerCase()));
+    highlighted = -1;
+    list.innerHTML = matches.map((row, index) =>
+      `<div id="questionnaire-${row[0]}" class="questionnaire-option" role="option" aria-selected="${row === selected}" data-option="${index}">${label(row)}</div>`
+    ).join('') || '<div class="questionnaire-empty" role="status">没有匹配的问卷</div>';
+    list.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    input.removeAttribute('aria-activedescendant');
+  }
+
+  function clearError() {
+    error.hidden = true;
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+  }
+
+  function choose(index) {
+    selected = matches[index];
+    input.value = label(selected);
+    clearError();
+    close();
+  }
+
+  input.addEventListener('focus', () => open());
+  input.addEventListener('click', () => { if (list.hidden) open(); });
+  input.addEventListener('blur', close);
+  input.addEventListener('input', () => {
+    selected = null;
+    clearError();
+    open(input.value.trim());
+  });
+  list.addEventListener('mousedown', event => event.preventDefault());
+  list.addEventListener('click', event => {
+    const option = event.target.closest('[data-option]');
+    if (option) choose(Number(option.dataset.option));
+  });
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Escape') close();
+    if (event.key === 'Enter' && !list.hidden && highlighted >= 0) {
+      event.preventDefault();
+      choose(highlighted);
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    event.preventDefault();
+    if (list.hidden) open();
+    if (!matches.length) return;
+    const delta = event.key === 'ArrowDown' ? 1 : -1;
+    highlighted = highlighted < 0 && delta < 0 ? matches.length - 1 : (highlighted + delta + matches.length) % matches.length;
+    list.querySelectorAll('[data-option]').forEach((option, index) => {
+      option.classList.toggle('is-highlighted', index === highlighted);
+    });
+    const option = list.children[highlighted];
+    input.setAttribute('aria-activedescendant', option.id);
+    option.scrollIntoView({block: 'nearest'});
+  });
+
+  nameInput.addEventListener('input', () => nameInput.setCustomValidity(''));
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const name = nameInput.value.trim();
+    if (!name) {
+      nameInput.setCustomValidity('请输入任务名');
+      nameInput.reportValidity();
+      return;
+    }
+    if (!selected || selected[2] !== '售后问卷') {
+      error.textContent = '请选择一份售后问卷';
+      error.hidden = false;
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', 'questionnaireError');
+      input.focus();
+      return;
+    }
+    state.taskDraft = { ...state.taskDraft, name, questionnaire: selected };
+    navigate('target');
+  });
+}
+
 function renderTarget() {
-  pageTemplate('target'); setActiveNav('target');
+  pageTemplate('target');
+  setActiveNav('tasks');
+  renderWizardSteps(2);
   const digits = document.querySelector('.digits');
   digits.innerHTML = '1234567890'.split('').map(n=>`<label><input type="checkbox" /> ${n}</label>`).join('');
-  document.querySelector('#targetForm').addEventListener('submit',e=>{e.preventDefault();showToast('筛选条件已保存，进入下一步');});
+  document.querySelector('#targetForm').addEventListener('submit', event => {
+    event.preventDefault();
+    showToast('演示流程到此为止');
+  });
 }
 
 function renderDetail(params={}) {
@@ -235,14 +414,23 @@ function navigate(page, params = {}, updateHistory = true) {
 }
 
 function renderPage(page, params) {
-  if(page==='review') renderReview(); else if(page==='target') renderTarget(); else if(page==='detail') renderDetail(params); else if(page==='review-detail') renderReviewDetail(params); else renderAftersales();
+  if (page === 'task-content') renderTaskContent();
+  else if (page === 'target') renderTarget();
+  else if (page === 'review') renderReview();
+  else if (page === 'detail') renderDetail(params);
+  else if (page === 'review-detail') renderReviewDetail(params);
+  else if (page === 'aftersales' || page === 'marketing') renderAftersales();
+  else renderTasks();
   window.scrollTo(0, 0);
 }
 
 document.addEventListener('click',e=>{const btn=e.target.closest('[data-page]');if(btn)navigate(btn.dataset.page);});
 document.querySelector('#menuToggle').addEventListener('click',()=>document.body.classList.toggle('sidebar-collapsed'));
+document.querySelectorAll('.nav-group[aria-controls]').forEach(button => button.addEventListener('click', () => {
+  setNavGroup(button, button.getAttribute('aria-expanded') !== 'true');
+}));
 function renderLocation() {
-  const [page, id] = (location.hash.slice(1) || 'aftersales').split('/');
+  const [page, id] = (location.hash.slice(1) || 'tasks').split('/');
   navigate(page, {id}, false);
 }
 window.addEventListener('hashchange', renderLocation);
