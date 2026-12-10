@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="WCIP 微信客户调研平台演示原型" />
     <title>WCIP 微信客户调研平台</title>
-    <link rel="stylesheet" href="styles.css?v=audience-fields-1" />
+    <link rel="stylesheet" href="styles.css?v=return-category-1" />
   </head>
   <body>
     <div class="app-shell">
@@ -106,10 +106,10 @@
             <label for="newTaskName"><span class="required-mark" aria-hidden="true">*</span> 任务名：</label>
             <input id="newTaskName" placeholder="请输入任务名" maxlength="80" required />
             <label for="questionnaireInput"><span class="required-mark" aria-hidden="true">*</span> 推送问卷：</label>
-            <div class="questionnaire-picker">
+            <div class="search-picker">
               <input id="questionnaireInput" role="combobox" aria-required="true" aria-autocomplete="list" aria-controls="questionnaireOptions" aria-expanded="false" autocomplete="off" placeholder="请选择推送问卷" />
               <span class="picker-chevron" aria-hidden="true">⌄</span>
-              <div class="questionnaire-options" id="questionnaireOptions" role="listbox" aria-label="推送问卷选项" hidden></div>
+              <div class="picker-options" id="questionnaireOptions" role="listbox" aria-label="推送问卷选项" hidden></div>
               <p class="task-form-error" id="questionnaireError" role="alert" hidden></p>
             </div>
             <div class="task-form-actions"><button type="submit" class="primary-btn">下一步</button></div>
@@ -148,7 +148,6 @@
             <label class="field-label">是否商城订单：</label><div class="control inline"><label><input type="radio" name="mallOrder" /> 是</label><label><input type="radio" name="mallOrder" /> 否</label></div>
             <label class="field-label">商城订单渠道：</label><div class="control"><select><option>请选择</option><option>抖音电商</option><option>日产小程序</option><option>日产官网</option></select></div>
             <label class="field-label">商城订单来源：</label><div class="control inline"><label><input type="checkbox" /> 公域</label><label><input type="checkbox" /> 私域</label></div>
-            <label class="field-label">业务类别名称：</label><div class="control"><select><option>请选择</option><option>正常维修</option><option>定期保养</option><option>保险</option></select></div>
             <label class="field-label">新业务类别名称：</label><div class="control"><select><option>请选择</option><option>保养</option><option>保修</option><option>事故维修</option><option>一般维修</option></select></div>
             <label class="field-label">最大新业务类别名称：</label><div class="control"><select><option>请选择</option><option>保养</option><option>保修</option><option>事故维修</option><option>一般维修</option></select></div>
           </div>
@@ -187,7 +186,14 @@
                 <span>日新增回厂数据</span>
               </div>
             </div>
-            <label class="field-label" for="returnBusinessCategory">回厂业务类别：</label><div class="control"><input class="target-business-input" id="returnBusinessCategory" name="returnBusinessCategory" placeholder="请输入" /></div>
+            <label class="field-label" for="returnBusinessCategory">回厂业务类别：</label>
+            <div class="control">
+              <div class="search-picker category-picker">
+                <input id="returnBusinessCategory" role="combobox" aria-autocomplete="list" aria-controls="returnBusinessOptions" aria-expanded="false" autocomplete="off" />
+                <input type="hidden" name="returnBusinessCategory" id="returnBusinessValue" />
+                <div class="picker-options" id="returnBusinessOptions" role="listbox" aria-label="回厂业务类别选项" hidden></div>
+              </div>
+            </div>
             <label class="field-label">是否勾选感心服务：</label><div class="control inline"><label><input type="radio" name="care" /> 是</label><label><input type="radio" name="care" /> 否</label></div>
             <label class="field-label">是否认证用户：</label><div class="control inline"><label><input type="radio" name="verified" /> 是</label><label><input type="radio" name="verified" /> 否</label><small>不选择默认拉取全部数据（包含已认证和未认证数据）</small></div>
             <label class="field-label">是否二网用户：</label><div class="control inline"><label><input type="radio" name="secondNet" /> 是</label><label><input type="radio" name="secondNet" /> 否</label></div>
@@ -276,6 +282,6 @@
     </template>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="app.js?v=audience-fields-1"></script>
+    <script src="app.js?v=return-category-1"></script>
   </body>
 </html>

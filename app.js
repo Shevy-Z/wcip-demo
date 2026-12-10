@@ -61,8 +61,10 @@ const taskData = [
 const orderServiceGroup = [
   '订单与服务属性',
   ['上门取送车', '是否预约', '是否车牌识别', '是否商城订单', '商城订单渠道', '商城订单来源',
-    '业务类别名称', '新业务类别名称', '最大新业务类别名称']
+    '新业务类别名称', '最大新业务类别名称']
 ];
+
+const returnBusinessCategories = ['正常维修', '定期保养', '保险', '保修', '首保', '二保', 'PDI', '返修'];
 
 const detailGroups = [
   ['推送消息',['推送id','推送任务id','推送渠道','推送状态','推送时间','该推送是否被忽略','错误信息']],
@@ -91,7 +93,6 @@ const exampleOrderServiceValues = [
     是否商城订单: '是',
     商城订单渠道: '日产小程序',
     商城订单来源: '私域',
-    业务类别名称: '定期保养',
     新业务类别名称: '保养',
     最大新业务类别名称: '保养'
   },
@@ -100,7 +101,6 @@ const exampleOrderServiceValues = [
     是否预约: '否',
     是否车牌识别: '是',
     是否商城订单: '否',
-    业务类别名称: '正常维修',
     新业务类别名称: '一般维修',
     最大新业务类别名称: '一般维修'
   },
@@ -111,7 +111,6 @@ const exampleOrderServiceValues = [
     是否商城订单: '是',
     商城订单渠道: '抖音电商',
     商城订单来源: '公域',
-    业务类别名称: '定期保养',
     新业务类别名称: '保养',
     最大新业务类别名称: '保养'
   }
@@ -267,21 +266,18 @@ function renderWizardSteps(current) {
   document.querySelector('[data-wizard]').replaceWith(steps);
 }
 
-function renderNewTask() {
-  pageTemplate('new-task');
-  setActiveNav('tasks');
-  renderWizardSteps(1);
-  const form = document.querySelector('#taskContentForm');
-  const nameInput = document.querySelector('#newTaskName');
-  const input = document.querySelector('#questionnaireInput');
-  const list = document.querySelector('#questionnaireOptions');
-  const error = document.querySelector('#questionnaireError');
-  const label = ([id, title, type]) => `${id}-${type}-${title}`;
-  let selected = state.taskDraft.questionnaire;
-  let matches = questionnaireOptions;
+function bindSearchablePicker(input, list, options, {
+  labelOf = option => option,
+  initialSelection = null,
+  onChange = () => {},
+  emptyText = '没有匹配的选项',
+  restoreOnBlur = false
+} = {}) {
+  let selected = initialSelection;
+  let matches = options;
   let highlighted = -1;
-  nameInput.value = state.taskDraft.name || '';
-  input.value = selected ? label(selected) : '';
+  const showSelection = () => { input.value = selected ? labelOf(selected) : ''; };
+  showSelection();
 
   function close() {
     list.hidden = true;
@@ -290,35 +286,48 @@ function renderNewTask() {
   }
 
   function open(query = '') {
-    matches = questionnaireOptions.filter(row => label(row).toLowerCase().includes(query.toLowerCase()));
+    const search = query.toLowerCase();
+    matches = options.filter(option => labelOf(option).toLowerCase().includes(search));
     highlighted = -1;
-    list.innerHTML = matches.map((row, index) =>
-      `<div id="questionnaire-${row[0]}" class="questionnaire-option" role="option" aria-selected="${row === selected}" data-option="${index}">${label(row)}</div>`
-    ).join('') || '<div class="questionnaire-empty" role="status">没有匹配的问卷</div>';
+    const items = matches.map((option, index) => {
+      const item = document.createElement('div');
+      item.id = `${list.id}-option-${index}`;
+      item.className = 'picker-option';
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', String(option === selected));
+      item.dataset.option = String(index);
+      item.textContent = labelOf(option);
+      return item;
+    });
+    if (!items.length) {
+      const empty = document.createElement('div');
+      empty.className = 'picker-empty';
+      empty.setAttribute('role', 'status');
+      empty.textContent = emptyText;
+      items.push(empty);
+    }
+    list.replaceChildren(...items);
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
     input.removeAttribute('aria-activedescendant');
   }
 
-  function clearError() {
-    error.hidden = true;
-    input.removeAttribute('aria-invalid');
-    input.removeAttribute('aria-describedby');
-  }
-
   function choose(index) {
     selected = matches[index];
-    input.value = label(selected);
-    clearError();
+    showSelection();
+    onChange(selected);
     close();
   }
 
   input.addEventListener('focus', () => open());
   input.addEventListener('click', () => { if (list.hidden) open(); });
-  input.addEventListener('blur', close);
+  input.addEventListener('blur', () => {
+    if (restoreOnBlur) showSelection();
+    close();
+  });
   input.addEventListener('input', () => {
     selected = null;
-    clearError();
+    onChange(selected);
     open(input.value.trim());
   });
   list.addEventListener('mousedown', event => event.preventDefault());
@@ -327,7 +336,11 @@ function renderNewTask() {
     if (option) choose(Number(option.dataset.option));
   });
   input.addEventListener('keydown', event => {
-    if (event.key === 'Escape') close();
+    if (event.isComposing) return;
+    if (event.key === 'Escape') {
+      if (restoreOnBlur) showSelection();
+      close();
+    }
     if (event.key === 'Enter' && !list.hidden && highlighted >= 0) {
       event.preventDefault();
       choose(highlighted);
@@ -345,11 +358,35 @@ function renderNewTask() {
     input.setAttribute('aria-activedescendant', option.id);
     option.scrollIntoView({block: 'nearest'});
   });
+  return () => selected;
+}
+
+function renderNewTask() {
+  pageTemplate('new-task');
+  setActiveNav('tasks');
+  renderWizardSteps(1);
+  const form = document.querySelector('#taskContentForm');
+  const nameInput = document.querySelector('#newTaskName');
+  const input = document.querySelector('#questionnaireInput');
+  const list = document.querySelector('#questionnaireOptions');
+  const error = document.querySelector('#questionnaireError');
+  nameInput.value = state.taskDraft.name || '';
+  const getQuestionnaire = bindSearchablePicker(input, list, questionnaireOptions, {
+    labelOf: ([id, title, type]) => `${id}-${type}-${title}`,
+    initialSelection: state.taskDraft.questionnaire,
+    emptyText: '没有匹配的问卷',
+    onChange: () => {
+      error.hidden = true;
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
+    }
+  });
 
   nameInput.addEventListener('input', () => nameInput.setCustomValidity(''));
   form.addEventListener('submit', event => {
     event.preventDefault();
     const name = nameInput.value.trim();
+    const selected = getQuestionnaire();
     if (!name) {
       nameInput.setCustomValidity('请输入任务名');
       nameInput.reportValidity();
@@ -385,6 +422,17 @@ function renderTarget() {
     toggle.addEventListener('change', sync);
     sync();
   }
+  const categoryValue = form.querySelector('#returnBusinessValue');
+  bindSearchablePicker(
+    form.querySelector('#returnBusinessCategory'),
+    form.querySelector('#returnBusinessOptions'),
+    returnBusinessCategories,
+    {
+      emptyText: '没有匹配的业务类别',
+      restoreOnBlur: true,
+      onChange: option => { categoryValue.value = option || ''; }
+    }
+  );
   bindTargetDealerControls(form);
   form.addEventListener('submit', event => {
     event.preventDefault();
