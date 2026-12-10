@@ -372,11 +372,66 @@ function renderTarget() {
   pageTemplate('target');
   setActiveNav('tasks');
   renderWizardSteps(2);
-  const digits = document.querySelector('.digits');
-  digits.innerHTML = '1234567890'.split('').map(n=>`<label><input type="checkbox" /> ${n}</label>`).join('');
-  document.querySelector('#targetForm').addEventListener('submit', event => {
+  const form = document.querySelector('#targetForm');
+  for (const group of form.querySelectorAll('[data-digit-name]')) {
+    const name = group.dataset.digitName;
+    group.innerHTML = Array.from('1234567890', digit =>
+      `<label><input type="checkbox" name="${name}" value="${digit}" /> ${digit}</label>`
+    ).join('');
+  }
+  for (const toggle of form.querySelectorAll('[data-lookback]')) {
+    const days = document.getElementById(toggle.dataset.lookback);
+    const sync = () => { days.disabled = !toggle.checked; };
+    toggle.addEventListener('change', sync);
+    sync();
+  }
+  bindTargetDealerControls(form);
+  form.addEventListener('submit', event => {
     event.preventDefault();
     showToast('演示流程到此为止');
+  });
+}
+
+function parseDealerList(csv) {
+  const names = csv.replace(/^\ufeff/, '').split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => {
+    const quoted = line.match(/^"((?:[^"]|"")*)"$/);
+    if (quoted) return quoted[1].replace(/""/g, '"').trim();
+    if (/[,"]/.test(line)) throw new Error('名单只能包含一列，请按模板填写。');
+    return line;
+  });
+  if (names.shift() !== '专营店名称') throw new Error('请使用以「专营店名称」为表头的 CSV 模板。');
+  const uniqueNames = [...new Set(names.filter(Boolean))];
+  if (!uniqueNames.length) throw new Error('名单里至少需要一个专营店名称。');
+  return uniqueNames;
+}
+
+function bindTargetDealerControls(form) {
+  const select = form.querySelector('#targetDealer');
+  const fileInput = form.querySelector('#targetDealerList');
+  const choose = form.querySelector('#chooseDealerList');
+  const status = form.querySelector('#dealerListStatus');
+
+  choose.addEventListener('click', () => fileInput.click());
+  form.querySelector('#downloadDealerTemplate').addEventListener('click', () => {
+    downloadCsv('专营店名单模板', '专营店名称\r\n演示专营店 A\r\n');
+  });
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    choose.disabled = true;
+    try {
+      const names = parseDealerList(await file.text());
+      const existing = new Set(Array.from(select.options, option => option.value));
+      for (const name of names) {
+        if (!existing.has(name)) select.add(new Option(name, name));
+      }
+      status.textContent = `已读取 ${names.length} 家专营店，可在下拉列表中选择。`;
+    } catch (error) {
+      status.textContent = error instanceof Error ? error.message : '读取名单失败，请检查文件。';
+    } finally {
+      fileInput.value = '';
+      choose.disabled = false;
+    }
   });
 }
 
@@ -442,8 +497,16 @@ function exportRows(filename, headers, rows) {
   const quote = value => `"${String(value === '__IMAGE__' ? '图片示例' : value).replace(/"/g, '""')}"`;
   const csv = [['序号', ...headers], ...rows.map((row, index) => [index + 1, ...row])]
     .map(row => row.map(quote).join(',')).join('\r\n');
-  const blob = new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
-  const a = Object.assign(document.createElement('a'),{href:URL.createObjectURL(blob),download:`${filename}.csv`}); a.click(); URL.revokeObjectURL(a.href); showToast(`${filename}已导出`);
+  downloadCsv(filename, csv);
+  showToast(`${filename}已导出`);
+}
+
+function downloadCsv(filename, csv) {
+  const blob = new Blob(['\ufeff', csv], {type: 'text/csv;charset=utf-8'});
+  const href = URL.createObjectURL(blob);
+  const link = Object.assign(document.createElement('a'), {href, download: `${filename}.csv`});
+  link.click();
+  URL.revokeObjectURL(href);
 }
 
 function navigate(page, params = {}, updateHistory = true) {
