@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="WCIP 微信客户调研平台演示原型" />
     <title>WCIP 微信客户调研平台</title>
-    <link rel="stylesheet" href="styles.css?v=return-category-1" />
+    <link rel="stylesheet" href="styles.css?v=task-rules-1" />
   </head>
   <body>
     <div class="app-shell">
@@ -75,15 +75,36 @@
           <button class="primary-btn" data-new-task="延期推送"><span aria-hidden="true">＋</span> 新建延期推送任务</button>
         </div>
         <div class="card table-card">
-          <div class="table-scroll">
+          <div class="table-scroll" role="region" aria-label="推送任务列表，可横向滚动" tabindex="0">
             <table class="task-table" aria-label="推送任务">
-              <colgroup><col class="task-id"><col class="task-title"><col class="task-id"><col class="task-title"><col class="task-kind"><col class="task-kind"><col class="task-time"><col class="task-status"></colgroup>
-              <thead><tr><th scope="col">推送id</th><th scope="col">任务名</th><th scope="col">问卷ID</th><th scope="col">问卷名称</th><th scope="col">问卷类型</th><th scope="col">任务类型</th><th scope="col">定时推送时间</th><th scope="col">状态</th></tr></thead>
+              <colgroup><col class="task-id"><col class="task-title"><col class="task-id"><col class="task-title"><col class="task-kind"><col class="task-kind"><col class="task-time"><col class="task-status"><col class="task-dealer-access"><col class="task-operation"></colgroup>
+              <thead><tr><th scope="col">推送id</th><th scope="col">任务名</th><th scope="col">问卷ID</th><th scope="col">问卷名称</th><th scope="col">问卷类型</th><th scope="col">任务类型</th><th scope="col">定时推送时间</th><th scope="col">状态</th><th scope="col" class="task-access-cell">是否允许专营店查看推送数据</th><th scope="col">操作</th></tr></thead>
               <tbody id="taskRows"></tbody>
             </table>
           </div>
           <div class="pagination" id="taskPagination"></div>
         </div>
+        <dialog id="taskRulesDialog" class="task-rules-dialog" aria-labelledby="taskRulesTitle">
+          <div class="task-rules-header">
+            <h2 id="taskRulesTitle">推送规则</h2>
+            <form method="dialog"><button class="dialog-close" type="submit" aria-label="关闭推送规则">×</button></form>
+          </div>
+          <div class="task-rules-body">
+            <dl id="taskRulesOverview" class="task-rules-fields"></dl>
+            <section class="task-rules-card" aria-labelledby="taskRulesOrderTitle">
+              <h3 id="taskRulesOrderTitle">订单与服务属性</h3>
+              <dl id="taskRulesOrder" class="task-rules-fields"></dl>
+            </section>
+            <details class="task-rules-card">
+              <summary>其他筛选条件</summary>
+              <dl id="taskRulesFilters" class="task-rules-fields"></dl>
+            </details>
+            <dl id="taskRulesDelivery" class="task-rules-fields"></dl>
+            <div class="task-message-preview" id="taskRulesMessage" aria-label="模板消息预览"></div>
+            <dl id="taskRulesSchedule" class="task-rules-fields"></dl>
+          </div>
+          <form method="dialog" class="task-rules-footer"><button class="primary-btn" type="submit">确定</button></form>
+        </dialog>
       </section>
     </template>
 
@@ -282,6 +303,6 @@
     </template>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="app.js?v=detail-coupons-1"></script>
+    <script src="app.js?v=task-rules-1"></script>
   </body>
 </html>

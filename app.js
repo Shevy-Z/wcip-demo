@@ -1,6 +1,6 @@
 const content = document.querySelector('#content');
 const toast = document.querySelector('#toast');
-const state = { reviewPage: 1, aftersalesPage: 1, tasksPage: 1, taskDraft: {} };
+const state = { reviewPage: 1, aftersalesPage: 1, tasksPage: 1, taskDraft: {}, dealerVisibleTasks: new Set() };
 
 const reviewData = [
   [1288,'测试1231','售后问卷','满意度'], [1284,'测试202609141050','销售问卷','满意度'],
@@ -49,6 +49,7 @@ const questionnaireOptions = [
 ];
 
 const taskData = [
+  [2538, '测试-上门取送车-是', 1291, '测试-上门取送车-是', '售后问卷', '首次推送', '-', '未开启'],
   [2537, firstQuestionnaire[1], 1289, firstQuestionnaire[1], '售后问卷', '首次推送', '-', '开启中'],
   [2536, '测试1231', 1288, '测试1231', '售后问卷', '首次推送', '-', '未开启'],
   [2531, '测试202609141050', 1281, '测试202609141050', '销售问卷', '首次推送', '2026-09-30 10:54:00', '未开启'],
@@ -63,6 +64,19 @@ const orderServiceGroup = [
   ['上门取送车', '是否预约', '是否车牌识别', '是否商城订单', '商城订单渠道', '商城订单来源',
     '新业务类别名称', '最大新业务类别名称']
 ];
+
+const taskRuleExamples = {
+  2538: {order: {上门取送车: '是'}},
+  2536: {
+    order: {
+      上门取送车: '是', 是否预约: '是', 是否车牌识别: '是', 是否商城订单: '是',
+      商城订单渠道: '日产小程序', 商城订单来源: '私域', 新业务类别名称: '保养', 最大新业务类别名称: '保养'
+    },
+    filters: {回厂业务类别: '定期保养'}
+  }
+};
+const extraTaskRuleFields = ['剔除', '维修结算单尾号', '维修回厂时间', '回厂业务类别', '是否星光星期五',
+  '新增维修数据回溯天数', '新增回厂数据回溯天数'];
 
 const returnBusinessCategories = ['正常维修', '定期保养', '保险', '保修', '首保', '二保', 'PDI', '返修'];
 
@@ -235,23 +249,92 @@ function renderTasks() {
   setActiveNav('tasks');
   const rows = document.querySelector('#taskRows');
   const pager = document.querySelector('#taskPagination');
+  const dialog = document.querySelector('#taskRulesDialog');
   const draw = () => {
     const start = (state.tasksPage - 1) * 20;
     rows.innerHTML = taskData.slice(start, start + 20).map(task => {
+      const taskId = task[0];
       const status = task[7];
       const statusClass = status === '开启中' ? 'running' : status === '已完成' ? 'done' : '';
-      return `<tr>${task.slice(0, 7).map(cell => `<td>${cell}</td>`).join('')}<td><span class="status ${statusClass}">${status}</span></td></tr>`;
+      const allowsDealer = state.dealerVisibleTasks.has(taskId);
+      const reviewActions = taskId === 2538 || taskId === 2531 ? [] : ['定向点评', '自由点评'];
+      const otherActions = [status === '未开启' ? '开启' : '关闭', '删除', '配置奖励', ...reviewActions];
+      return `<tr>
+        ${task.slice(0, 7).map(cell => `<td>${cell}</td>`).join('')}
+        <td><span class="status ${statusClass}">${status}</span></td>
+        <td class="task-access-cell"><button type="button" role="switch" class="task-dealer-switch"
+          aria-label="任务 ${taskId} 允许专营店查看推送数据" aria-checked="${allowsDealer}" data-dealer-task="${taskId}"></button></td>
+        <td class="task-operation-cell"><div class="task-row-actions">
+          <button type="button" data-rule-task="${taskId}" aria-haspopup="dialog">查看推送规则</button>
+          ${otherActions.map(action => `<button type="button" disabled>${action}</button>`).join('')}
+        </div></td>
+      </tr>`;
     }).join('');
     pagination(pager, taskData.length, state.tasksPage, page => {
       state.tasksPage = page;
       draw();
     });
   };
+  rows.addEventListener('click', event => {
+    const switchButton = event.target.closest('[data-dealer-task]');
+    if (switchButton) {
+      const taskId = Number(switchButton.dataset.dealerTask);
+      const allow = !state.dealerVisibleTasks.has(taskId);
+      if (allow) state.dealerVisibleTasks.add(taskId);
+      else state.dealerVisibleTasks.delete(taskId);
+      switchButton.setAttribute('aria-checked', String(allow));
+      return;
+    }
+    const ruleButton = event.target.closest('[data-rule-task]');
+    if (ruleButton) {
+      const task = taskData.find(row => row[0] === Number(ruleButton.dataset.ruleTask));
+      if (task) showTaskRules(dialog, task);
+    }
+  });
   document.querySelectorAll('[data-new-task]').forEach(button => button.addEventListener('click', () => {
     state.taskDraft = { type: button.dataset.newTask };
     navigate('new-task');
   }));
   draw();
+}
+
+function setRuleFields(list, fields) {
+  list.replaceChildren(...fields.map(([label, value]) => {
+    const row = document.createElement('div');
+    const title = document.createElement('dt');
+    const detail = document.createElement('dd');
+    title.textContent = label;
+    detail.textContent = value || '未设置';
+    row.append(title, detail);
+    return row;
+  }));
+}
+
+function showTaskRules(dialog, task) {
+  const [taskId, name, questionnaireId, questionnaire, questionnaireType, , scheduledAt] = task;
+  const rule = taskRuleExamples[taskId] || {};
+  const order = rule.order || {};
+  const filters = rule.filters || {};
+  setRuleFields(dialog.querySelector('#taskRulesOverview'), [
+    ['任务名', name],
+    ['问卷名称', questionnaire],
+    ['推送对象', questionnaireType === '销售问卷' ? '潜客' : '保客']
+  ]);
+  setRuleFields(dialog.querySelector('#taskRulesOrder'), orderServiceGroup[1].map(label => [label, order[label]]));
+  setRuleFields(dialog.querySelector('#taskRulesFilters'), extraTaskRuleFields.map(label => [label, filters[label]]));
+  setRuleFields(dialog.querySelector('#taskRulesDelivery'), [
+    ['推送方式', '服务号模板信息'],
+    ['模板', '服务评价提醒']
+  ]);
+  dialog.querySelector('#taskRulesMessage').textContent = [name, `订单编号：${name}`, `服务时间：${name}`, name].join('\n');
+  setRuleFields(dialog.querySelector('#taskRulesSchedule'), [
+    ['模板跳转问卷链接', questionnaireId === '-' ? '' : `https://example.com/questionnaire?id=${questionnaireId}`],
+    ['推送时间', scheduledAt === '-' ? '立即发送' : scheduledAt],
+    ['是否允许专营店查看推送数据', state.dealerVisibleTasks.has(taskId) ? '是' : '否']
+  ]);
+  dialog.querySelector('details').open = false;
+  dialog.showModal();
+  dialog.querySelector('.task-rules-body').scrollTop = 0;
 }
 
 function renderWizardSteps(current) {
