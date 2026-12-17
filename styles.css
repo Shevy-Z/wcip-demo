@@ -137,10 +137,102 @@ tr:hover td { background: #fafcff; }
 .step.done { color: #333; }
 .step.done i { color: var(--blue); border-color: var(--blue); background: white; }
 .step.done::after { background: var(--blue); }
-.delivery-form, .task-done { padding: 72px 24px 52px; }
-.delivery-grid { display: grid; grid-template-columns: max-content minmax(280px, 360px); justify-content: center; align-items: center; gap: 20px 10px; }
-.delivery-grid > label:not(.field-label) { display: flex; align-items: center; gap: 7px; }
-#messageFields, #scheduledFields:not([hidden]) { display: contents; }
+.task-done { padding: 72px 24px 52px; }
+.delivery-form { font-size: 14px; line-height: 22px; color: #262626; --accent: #1890ff; }
+.delivery-form [hidden] { display: none !important; }
+.delivery-form h2, .delivery-form h3, .delivery-form p { margin: 0; font: inherit; }
+.delivery-form input, .delivery-form select, .delivery-form textarea { min-width: 0; height: 32px; padding: 4px 11px; border: 1px solid #d9d9d9; border-radius: 2px; }
+.delivery-form textarea { height: auto; resize: vertical; font: inherit; }
+.delivery-form input::placeholder { color: #aaa; }
+.delivery-form input[readonly] { background: #f5f5f5; color: #8d8d8d; }
+.delivery-form .required-mark { color: red; }
+.delivery-form .form-actions { gap: 20px; }
+.delivery-form .form-actions button { min-width: 80px; min-height: 40px; padding: 0 15px; font-size: 16px; box-shadow: 0 2px 0 #00000008; }
+.delivery-form .primary-btn { background: var(--accent); border-color: var(--accent); }
+.delivery-form .primary-btn:hover { background: #0877e4; }
+.channel-choices, .timing-options, .channel-choices label, .timing-options label { display: flex; align-items: center; }
+.channel-choices label, .timing-options label { gap: 8px; margin-right: 16px; cursor: pointer; }
+.channel-choices input[type=checkbox], .timing-options input[type=radio] { width: 16px; height: 16px; padding: 0; margin: 0; accent-color: var(--accent); cursor: pointer; }
+input.push-switch[type=checkbox] { appearance: none; border: 0; border-radius: 12px; height: 22px; width: 44px; margin: 0; padding: 0; background: #bfbfbf; cursor: pointer; position: relative; vertical-align: middle; }
+.push-switch::before { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px #0003; transition: transform .15s; }
+.push-switch::after { content: "否"; color: white; font-size: 12px; line-height: 22px; position: absolute; right: 7px; top: 0; }
+input.push-switch:checked { background: var(--accent); }
+.push-switch:checked::before { transform: translateX(22px); }
+.push-switch:checked::after { content: "是"; right: auto; left: 7px; }
+.push-switch:disabled { cursor: not-allowed; opacity: .4; }
+.push-switch:focus-visible, .message-color:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+#methodForm { padding: 0 10px 100px; }
+.channel-choices { height: 82px; justify-content: center; padding-top: 20px; }
+.method-panel, #messageFields, #messagePreview, .schedule-box { border: 1px solid #262626; }
+.method-panel { padding: 0 10px 30px; }
+.parameter-panel { display: grid; grid-template-columns: 7.5% 1fr; padding: 20px 10px 60px; margin: 0 -10px; border-bottom: 1px solid #262626; }
+.parameter-panel h2 { line-height: 32px; }
+#messageParameters { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); row-gap: 30px; }
+.parameter { display: grid; grid-template-columns: 35% 56%; column-gap: 3%; align-items: center; }
+.parameter label { text-align: right; }
+.input-pair { display: flex; }
+.input-pair > input { flex: 1; }
+.input-pair button { width: 28.5%; border: 1px solid #d9d9d9; border-radius: 2px; background: black; color: white; font-size: 16px; font-weight: 600; letter-spacing: .25em; }
+.input-pair button:hover { background: #303030; }
+.channel-card { border: 1px solid #eee; margin-top: 30px; border-radius: 2px; }
+.channel-card h2 { padding: 18px 24px; font-size: 16px; font-weight: 600; border-bottom: 1px solid #eee; }
+.wechat-editor { padding: 33px 3.2% 54px; }
+.template-choice { display: flex; align-items: center; gap: 6px; margin-bottom: 24px; position: relative; }
+.template-choice label { width: 32%; text-align: right; }
+.template-choice select { width: 300px; }
+.template-choice::after { content: "✓"; font-size: 11px; color: white; background: #52c41a; border-radius: 50%; width: 14px; line-height: 14px; text-align: center; position: absolute; right: -10px; }
+.template-columns { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4%; }
+.template-columns h3 { margin-bottom: 10px; }
+#messagePreview { padding: 20px 15px; min-height: 182px; overflow-wrap: anywhere; white-space: pre-wrap; }
+#messageFields { padding: 14px 10px 24px; display: grid; gap: 10px; }
+.message-field label { display: block; margin-bottom: 10px; }
+.message-color { position: relative; width: 20%; min-width: 82px; border-radius: 2px; text-align: center; line-height: 32px; }
+.message-color input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.wechat-options { display: grid; grid-template-columns: max(32.8%, 320px) minmax(0,1fr); align-items: start; gap: 34px 0; margin-top: 20px; }
+.wechat-options label { text-align: right; }
+.wechat-options label[for=questionnaireUrl] { line-height: 32px; }
+#questionnaireUrl { width: min(450px, 100%); }
+.wechat-options .channel-warning { color: red; font-size: 12px; line-height: 20px; margin-top: 4px; }
+.channel-text { display: grid; grid-template-columns: max-content 1fr; gap: 20px; margin: 24px 4%; }
+.method-notes { width: 80%; margin: 50px auto 0; color: #858585; font-weight: 600; }
+.method-notes p { margin-top: 20px; }
+
+#scheduleForm { padding: 80px 0 90px; }
+.schedule-settings { width: max(60%, 650px); margin: auto; }
+.timing-options { margin-bottom: 30px; }
+.schedule-box { margin: 0; padding: 20px max(12px, (100% - 450px) / 2); display: grid; gap: 20px; }
+.schedule-pickers { display: flex; gap: 50px; }
+.schedule-pickers input { width: 200px; }
+.schedule-pickers input::-webkit-calendar-picker-indicator { opacity: .45; cursor: pointer; }
+.schedule-box label, .schedule-settings > label, .quota-settings label { display: flex; align-items: center; }
+#repeatHint { border: 1px solid #91d5ff; background: #e6f7ff; border-radius: 2px; margin: 20px 0; padding: 8px 15px; display: flex; align-items: center; gap: 8px; }
+#repeatHint::before { content: "i"; color: #fff; text-align: center; background: var(--accent); flex: 0 0 14px; font-size: 11px; line-height: 14px; border-radius: 50%; }
+.limit-days { margin: 20px 0; display: flex; align-items: center; }
+#limitDays { width: 90px; flex-shrink: 0; }
+.quota-settings { margin-top: 26px; }
+.quota-settings .push-switch::after { content: ""; }
+.quota-settings > div { padding-left: 70px; color: #8c8c8c; }
+#quotaFields { margin: 14px 0; }
+.quota-row { display: flex; align-items: center; margin-bottom: 10px; gap: 10px; }
+.quota-row input { width: 135px; }
+#quotaFields button { padding: 0 14px; min-height: 32px; }
+.schedule-settings .form-actions { margin-top: clamp(64px, 20vh, 200px); justify-content: flex-start; }
+@media (max-width: 1440px) {
+  .parameter { grid-template-columns: minmax(100px, 28%) 1fr; margin-right: 10px; gap: 8px; }
+  .parameter input[readonly] { padding-inline: 6px; font-size: 13px; }
+  .parameter-panel { grid-template-columns: 72px 1fr; }
+  .parameter .input-pair button { width: clamp(60px, 22%, 100px); font-size: 14px; }
+  .wechat-options { row-gap: 24px; }
+}
+@media (max-width: 1160px) {
+  .task-content-page > .steps { padding-inline: 12px; }
+  .task-content-page .step { white-space: nowrap; font-size: 13px; }
+  .task-content-page .step:not(:last-child)::after { margin-inline: 5px; }
+  .task-content-page .step i { margin-right: 5px; }
+  .parameter input[readonly] { padding-inline: 4px; font-size: 12px; }
+  .parameter .input-pair button { width: 52px; }
+}
 .task-confirm { padding: 60px 0 40px; font-size: 14px; line-height: 22px; }
 .confirm-lines { width: 90%; margin: 0 auto; display: grid; gap: 20px; text-align: center; overflow-wrap: anywhere; }
 .confirm-lines dt, .confirm-lines dd { display: inline; margin: 0; }
@@ -160,7 +252,7 @@ tr:hover td { background: #fafcff; }
 #confirmFilters[open] summary { margin-bottom: 12px; }
 #confirmDelivery { gap: 40px; }
 .confirm-message { width: 90%; margin-top: 40px; min-height: 148px; padding-top: 30px; white-space: pre-wrap; }
-#confirmTime { margin: 10px auto 0; }
+#confirmTime { margin: 10px auto 0; white-space: pre-line; }
 #confirmPermission { margin-top: 50px; }
 .task-confirm .form-actions { margin-top: 60px; gap: 20px; }
 .task-confirm .form-actions button { min-width: 80px; padding: 0 15px; font-size: 16px; }

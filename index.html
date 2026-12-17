@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="WCIP 微信客户调研平台演示原型" />
     <title>WCIP 微信客户调研平台</title>
-    <link rel="stylesheet" href="styles.css?v=task-confirm-1" />
+    <link rel="stylesheet" href="styles.css?v=delivery-2" />
   </head>
   <body>
     <div class="app-shell">
@@ -231,49 +231,142 @@
       <section class="page task-content-page" aria-label="选择推送方式">
         <div data-wizard></div>
         <form class="card delivery-form" id="methodForm">
-          <div class="delivery-grid">
-            <span class="field-label"><span class="required-mark">*</span> 推送方式：</span>
-            <label><input type="radio" name="method" value="服务号模板信息" checked /> 服务号模板信息</label>
-            <label for="messageTemplate" class="field-label">模板：</label>
-            <select id="messageTemplate" name="template">
-              <option>服务预约通知</option><option>服务评价提醒</option>
-            </select>
-            <div id="messageFields"></div>
+          <div class="channel-choices" role="group" aria-labelledby="channelsLabel">
+            <span id="channelsLabel"><span class="required-mark">*</span>推送对象：</span>
+            <label><input type="checkbox" name="channel" value="微信" checked />微信</label>
+            <label><input type="checkbox" name="channel" value="短信" />短信</label>
+            <label><input type="checkbox" name="channel" value="APP PUSH消息" />APP PUSH消息</label>
           </div>
-          <div class="form-actions">
-            <button type="button" class="secondary-btn" data-page="task-content">上一步</button>
-            <button type="submit" class="primary-btn">下一步</button>
+          <div class="method-panel">
+            <section class="parameter-panel" aria-labelledby="parameterTitle">
+              <h2 id="parameterTitle">动态参数:</h2>
+              <div id="messageParameters"></div>
+            </section>
+            <section class="channel-card" id="wechatCard" aria-labelledby="wechatTitle">
+              <h2 id="wechatTitle">微信</h2>
+              <div class="wechat-editor">
+                <div class="template-choice">
+                  <label for="messageTemplate"><span class="required-mark">*</span> 消息模板：</label>
+                  <select id="messageTemplate" name="template" required>
+                    <option>服务预约通知</option><option>服务评价提醒</option>
+                  </select>
+                </div>
+                <div class="template-columns">
+                  <section aria-labelledby="previewTitle">
+                    <h3 id="previewTitle">预览模板消息：</h3>
+                    <div id="messagePreview"></div>
+                  </section>
+                  <section aria-labelledby="settingsTitle">
+                    <h3 id="settingsTitle">设置模板消息：</h3>
+                    <div id="messageFields"></div>
+                  </section>
+                </div>
+                <div class="wechat-options">
+                  <label for="questionnaireUrl">模板跳转问卷链接：</label>
+                  <input id="questionnaireUrl" placeholder="读取所选择问卷的URL" readonly />
+                  <label for="failureSms">推送失败时是否推送短信：</label>
+                  <input type="checkbox" role="switch" class="push-switch" id="failureSms" name="failureSms" />
+                  <label for="reviewSms">推送对象未点评时是否重新推送短信：</label>
+                  <div>
+                    <input type="checkbox" role="switch" class="push-switch" id="reviewSms" name="reviewSms" aria-describedby="smsWarning" />
+                    <p class="channel-warning" id="smsWarning">请注意售后问卷推送，同时推送与按顺序推送无法同时开启，请先取消多选推送方式。</p>
+                  </div>
+                  <label for="failureApp">推送失败时是否推送APP PUSH消息：</label>
+                  <input type="checkbox" role="switch" class="push-switch" id="failureApp" name="failureApp" />
+                  <label for="reviewApp">推送对象未点评时是否重新推送APP PUSH消息：</label>
+                  <div>
+                    <input type="checkbox" role="switch" class="push-switch" id="reviewApp" name="reviewApp" aria-describedby="appWarning" />
+                    <p class="channel-warning" id="appWarning">请注意售后问卷推送，同时推送与按顺序推送无法同时开启，请先取消多选推送方式。</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section class="channel-card" id="smsCard" aria-labelledby="smsTitle" hidden>
+              <h2 id="smsTitle">短信</h2>
+              <label class="channel-text">短信内容<textarea name="smsText" rows="4"></textarea></label>
+            </section>
+            <section class="channel-card" id="appCard" aria-labelledby="appTitle" hidden>
+              <h2 id="appTitle">APP PUSH消息</h2>
+              <label class="channel-text">消息标题<input name="appTitle" /></label>
+              <label class="channel-text">消息内容<textarea name="appText" rows="4"></textarea></label>
+            </section>
+            <div class="form-actions">
+              <button type="button" class="secondary-btn" data-page="task-content">上一步</button>
+              <button type="submit" class="primary-btn">下一步</button>
+            </div>
           </div>
+          <section class="method-notes" aria-labelledby="methodNotes">
+            <h2 id="methodNotes">说明</h2>
+            <p>1、模板消息的定位是用户触发后的通知消息，不允许在用户没做任何操作或未经用户同意接收的前提下，主动下发消息给用户。目前在特殊情况下允许主动下发的消息只有故障类和灾害警示警告类通知。除此之外都要经过用户同意或用户有触发行为才能下发模板消息。</p>
+            <p>2、当前东风日产服务号模板消息每日最多可发送一千万次，为保证其他业务通知正常使用不受影响，使用前请评估任务目标推送量。</p>
+          </section>
         </form>
       </section>
+    </template>
+
+    <template id="message-field-template">
+      <div class="message-field">
+        <label></label>
+        <div class="input-pair">
+          <input type="text" />
+          <div class="message-color"><span aria-hidden="true"></span><input type="color" /></div>
+        </div>
+      </div>
     </template>
 
     <template id="task-time-template">
       <section class="page task-content-page" aria-label="选择推送时间">
         <div data-wizard></div>
         <form class="card delivery-form" id="scheduleForm">
-          <div class="delivery-grid">
-            <span class="field-label" id="timingLabel"><span class="required-mark">*</span> 推送时间：</span>
-            <div class="control inline" role="group" aria-labelledby="timingLabel">
-              <label><input type="radio" name="timing" value="立即发送" checked /> 立即发送</label>
-              <label><input type="radio" name="timing" value="定时发送" /> 定时发送</label>
+          <div class="schedule-settings">
+            <div class="timing-options" role="group" aria-labelledby="timingLabel">
+              <span id="timingLabel"><span class="required-mark">*</span>推送时间：</span>
+              <label><input type="radio" name="timing" value="定时发送" checked />定时发送</label>
+              <label><input type="radio" name="timing" value="立即发送" />立即发送</label>
             </div>
-            <div id="scheduledFields" hidden>
-              <label class="field-label" for="scheduledAt">时间：</label>
-              <input type="datetime-local" name="scheduledAt" id="scheduledAt" required disabled />
+            <div id="scheduledFields">
+              <fieldset class="schedule-box" aria-label="定时发送设置">
+                <div class="schedule-pickers">
+                  <input type="date" name="sendDate" aria-label="推送日期" required />
+                  <input type="time" name="sendTime" aria-label="推送时刻" required />
+                </div>
+                <label>是否开启循环推送：<input type="checkbox" role="switch" class="push-switch" name="repeat" aria-describedby="repeatHint" disabled /></label>
+                <label>是否开启随机推送：<input type="checkbox" role="switch" class="push-switch" name="random" /></label>
+              </fieldset>
+              <p id="repeatHint">新车交车时间、回厂时间、回厂结算时间三者任选一勾选【推送当日仅推送前一日新增数据】后才可开启循环推送</p>
             </div>
-            <span class="field-label" id="allowDealerLabel">是否允许专营店查看推送数据：</span>
-            <div class="control inline" role="group" aria-labelledby="allowDealerLabel">
-              <label><input type="radio" name="allowDealer" value="是" /> 是</label>
-              <label><input type="radio" name="allowDealer" value="否" checked /> 否</label>
+            <label for="limitDays">推送限制:</label>
+            <div class="limit-days">
+              <input type="number" name="limitDays" id="limitDays" min="1" step="1" placeholder="请输入" aria-describedby="limitHint" />
+              <span id="limitHint">天内，针对同一任务不同推送id：一个VIN码、一个微信号、一个手机号仅推送一次</span>
             </div>
-          </div>
-          <div class="form-actions">
-            <button type="button" class="secondary-btn" data-page="task-method">上一步</button>
-            <button type="submit" class="primary-btn">下一步</button>
+            <label>是否允许专营店查看推送数据：<input type="checkbox" role="switch" class="push-switch" name="allowDealer" /></label>
+            <div class="quota-settings">
+              <label>定量推送：<input type="checkbox" role="switch" class="push-switch" name="quota" aria-controls="quotaFields" /></label>
+              <div>
+                <div id="quotaFields" hidden>
+                  <div id="quotaRows"></div>
+                  <button type="button" id="addQuota" class="secondary-btn">＋ 添加时间</button>
+                </div>
+                <p>若分配人数小于推送人数时，系统自动分配剩余人数至最后时间</p>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="button" class="secondary-btn" data-page="task-method">上一步</button>
+              <button type="submit" class="primary-btn">下一步</button>
+            </div>
           </div>
         </form>
       </section>
+    </template>
+
+    <template id="quota-row-template">
+      <div class="quota-row">
+        <input type="time" aria-label="分配时间" required />
+        <input type="number" min="1" step="1" placeholder="分配人数" aria-label="分配人数" required />
+        <span>人</span>
+        <button type="button" class="secondary-btn">删除</button>
+      </div>
     </template>
 
     <template id="task-confirm-template">
@@ -389,6 +482,6 @@
     </template>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="app.js?v=task-confirm-1"></script>
+    <script src="app.js?v=delivery-2"></script>
   </body>
 </html>

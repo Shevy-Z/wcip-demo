@@ -311,6 +311,10 @@ function setRuleFields(list, fields) {
   }));
 }
 
+function questionnaireUrl(id) {
+  return id === '-' ? '' : `https://example.com/questionnaire?id=${id}`;
+}
+
 function showTaskRules(dialog, task) {
   const [taskId, name, questionnaireId, questionnaire, questionnaireType, , scheduledAt] = task;
   const rule = taskRuleExamples[taskId] || {};
@@ -329,7 +333,7 @@ function showTaskRules(dialog, task) {
   ]);
   dialog.querySelector('#taskRulesMessage').textContent = [name, `订单编号：${name}`, `服务时间：${name}`, name].join('\n');
   setRuleFields(dialog.querySelector('#taskRulesSchedule'), [
-    ['模板跳转问卷链接', questionnaireId === '-' ? '' : `https://example.com/questionnaire?id=${questionnaireId}`],
+    ['模板跳转问卷链接', questionnaireUrl(questionnaireId)],
     ['推送时间', scheduledAt === '-' ? '立即发送' : scheduledAt],
     ['是否允许专营店查看推送数据', state.dealerVisibleTasks.has(taskId) ? '是' : '否']
   ]);
@@ -542,10 +546,108 @@ function renderTarget() {
   });
 }
 
+const messageParameters = [
+  ['VIN', '{vin}'], ['姓名', '{wx_cust_name}'], ['售后车牌号', '{wx_car_license}'],
+  ['维修结算单号', '{balance_order_code}'], ['回厂结算专营店', '{dlr_short_name}'], ['回厂结算时间', '{balance_date}']
+];
+
 const messageTemplates = {
-  服务预约通知: ['预约', '预约时间', '预约结果'],
-  服务评价提醒: ['标题', '订单编号', '服务时间', '备注']
+  服务预约通知: '{{first}}\n预约{{productType}}：{{name}}\n预约时间：{{time}}\n预约结果：{{result}}\n{{remark}}',
+  服务评价提醒: '{{first}}\n订单编号：{{keyword1}}\n服务时间：{{keyword2}}\n{{remark}}'
 };
+
+function renderParameters(container) {
+  for (const [label, token] of messageParameters) {
+    const row = document.createElement('div');
+    row.className = 'parameter';
+    row.innerHTML = '<label></label><div class="input-pair"><input readonly /><button type="button">复制</button></div>';
+    const input = row.querySelector('input');
+    input.value = token;
+    input.id = 'param-' + token.slice(1, -1);
+    row.querySelector('label').htmlFor = input.id;
+    row.querySelector('label').textContent = label;
+    const copy = row.querySelector('button');
+    copy.setAttribute('aria-label', '复制' + label);
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(token);
+        showToast('已复制 ' + token);
+      } catch {
+        input.select();
+        showToast('已选中参数，请手动复制');
+      }
+    });
+    container.append(row);
+  }
+}
+
+function renderTemplateMessage(container, draft, preview = false) {
+  const template = messageTemplates[draft.template] || '';
+  const message = (draft.messages && draft.messages[draft.template]) || {};
+  container.replaceChildren();
+  for (const line of template.split('\n')) {
+    const row = document.createElement('div');
+    for (const part of line.split(/({{\w+}})/)) {
+      if (!part.startsWith('{{')) {
+        row.append(part);
+        continue;
+      }
+      const field = message[part.slice(2, -2)] || {};
+      const span = document.createElement('span');
+      span.textContent = field.text || (preview ? part : '');
+      span.style.color = field.color || '#000000';
+      row.append(span);
+    }
+    if (row.textContent) container.append(row);
+  }
+}
+
+function bindWechatTemplate(form, draft) {
+  const picker = form.elements.template;
+  const fields = form.querySelector('#messageFields');
+  const preview = form.querySelector('#messagePreview');
+  const fieldTemplate = document.querySelector('#message-field-template');
+  picker.value = draft.template || '服务预约通知';
+  if (!draft.messages) draft.messages = {};
+  if (draft.questionnaire) {
+    form.querySelector('#questionnaireUrl').value = questionnaireUrl(draft.questionnaire[0]);
+  }
+  function drawFields() {
+    draft.template = picker.value;
+    if (!draft.messages[draft.template]) draft.messages[draft.template] = {};
+    const message = draft.messages[draft.template];
+    fields.replaceChildren();
+    for (const [, key] of messageTemplates[draft.template].matchAll(/{{(\w+)}}/g)) {
+      const field = fieldTemplate.content.cloneNode(true);
+      const label = field.querySelector('label');
+      const input = field.querySelector('[type=text]');
+      const color = field.querySelector('[type=color]');
+      const swatch = field.querySelector('.message-color');
+      input.id = label.htmlFor = 'message-' + key;
+      input.placeholder = label.textContent = key;
+      input.value = message[key] ? message[key].text : '';
+      color.setAttribute('aria-label', key + ' 颜色');
+      color.value = message[key] ? message[key].color : '#000000';
+      function updateSwatch() {
+        swatch.querySelector('span').textContent = color.value.toUpperCase();
+        swatch.style.backgroundColor = color.value;
+        const [r, g, b] = color.value.slice(1).match(/../g).map(hex => parseInt(hex, 16));
+        swatch.style.color = r * .299 + g * .587 + b * .114 > 150 ? '#000' : '#fff';
+      }
+      function syncField() {
+        message[key] = { text: input.value, color: color.value };
+        renderTemplateMessage(preview, draft, true);
+      }
+      input.addEventListener('input', syncField);
+      color.addEventListener('input', () => { updateSwatch(); syncField(); });
+      updateSwatch();
+      fields.append(field);
+    }
+    renderTemplateMessage(preview, draft, true);
+  }
+  picker.addEventListener('change', drawFields);
+  drawFields();
+}
 
 function renderTaskMethod() {
   pageTemplate('task-method');
@@ -553,33 +655,86 @@ function renderTaskMethod() {
   renderWizardSteps(3);
   const form = document.querySelector('#methodForm');
   const draft = state.taskDraft;
-  const picker = form.elements.template;
-  const fields = form.querySelector('#messageFields');
-  picker.value = draft.template || '服务预约通知';
-  if (!draft.messages) draft.messages = {};
-  function drawFields() {
-    draft.template = picker.value;
-    if (!draft.messages[picker.value]) draft.messages[picker.value] = {};
-    const message = draft.messages[picker.value];
-    fields.replaceChildren();
-    for (const key of messageTemplates[picker.value]) {
-      const label = document.createElement('label');
-      const input = document.createElement('input');
-      input.id = label.htmlFor = 'message-' + key;
-      label.className = 'field-label';
-      label.textContent = key + '：';
-      input.value = message[key] || '';
-      input.addEventListener('input', () => { message[key] = input.value; });
-      fields.append(label, input);
-    }
+  const choices = [...form.querySelectorAll('[name=channel]')];
+  const switches = [...form.querySelectorAll('.wechat-options .push-switch')];
+  const textFields = [form.elements.smsText, form.elements.appTitle, form.elements.appText];
+  renderParameters(form.querySelector('#messageParameters'));
+  bindWechatTemplate(form, draft);
+  for (const choice of choices) choice.checked = (draft.channels || ['微信']).includes(choice.value);
+  for (const toggle of switches) toggle.checked = (draft.retries || []).includes(toggle.name);
+  for (const field of textFields) {
+    field.value = draft[field.name] || '';
+    field.addEventListener('input', () => { draft[field.name] = field.value; });
   }
-  drawFields();
-  picker.addEventListener('change', drawFields);
+  function syncChannels() {
+    draft.channels = choices.filter(input => input.checked).map(input => input.value);
+    choices[0].setCustomValidity(draft.channels.length ? '' : '请至少选择一种推送方式');
+    const wechat = draft.channels.includes('微信');
+    form.querySelector('#wechatCard').hidden = !wechat;
+    for (const toggle of switches) {
+      toggle.disabled = !wechat || draft.channels.length !== 1;
+      if (toggle.disabled) toggle.checked = false;
+    }
+    draft.retries = switches.filter(input => input.checked).map(input => input.name);
+    form.querySelector('#smsCard').hidden = !draft.channels.includes('短信') && !draft.retries.some(key => key.endsWith('Sms'));
+    form.querySelector('#appCard').hidden = !draft.channels.includes('APP PUSH消息') && !draft.retries.some(key => key.endsWith('App'));
+  }
+  for (const choice of choices) choice.addEventListener('change', () => {
+    if (choice.checked && draft.retries.length) {
+      choice.checked = false;
+      showToast('请先关闭微信的补发开关，再选择多个推送方式');
+      return;
+    }
+    syncChannels();
+  });
+  for (const toggle of switches) toggle.addEventListener('change', syncChannels);
+  syncChannels();
   form.addEventListener('submit', event => {
     event.preventDefault();
-    draft.method = form.elements.method.value;
     navigate('task-time');
   });
+}
+
+function bindQuotaSettings(form, draft) {
+  const toggle = form.elements.quota;
+  const fields = form.querySelector('#quotaFields');
+  const rows = form.querySelector('#quotaRows');
+  const template = document.querySelector('#quota-row-template');
+  toggle.checked = !!draft.quota;
+  if (!draft.batches) draft.batches = [];
+  function drawRows() {
+    rows.replaceChildren();
+    for (const [index, batch] of draft.batches.entries()) {
+      const row = template.content.cloneNode(true);
+      const time = row.querySelector('[type=time]');
+      const amount = row.querySelector('[type=number]');
+      const remove = row.querySelector('button');
+      time.value = batch.time;
+      amount.value = batch.amount;
+      time.addEventListener('input', () => { batch.time = time.value; });
+      amount.addEventListener('input', () => { batch.amount = amount.value; });
+      remove.hidden = draft.batches.length === 1;
+      remove.addEventListener('click', () => {
+        draft.batches.splice(index, 1);
+        drawRows();
+      });
+      rows.append(row);
+    }
+  }
+  function addBatch() {
+    draft.batches.push({time: form.elements.sendTime.value, amount: ''});
+    drawRows();
+  }
+  function syncQuota() {
+    draft.quota = toggle.checked;
+    fields.hidden = !draft.quota;
+    if (!draft.quota) rows.replaceChildren();
+    else if (draft.batches.length) drawRows();
+    else addBatch();
+  }
+  form.querySelector('#addQuota').addEventListener('click', addBatch);
+  toggle.addEventListener('change', syncQuota);
+  syncQuota();
 }
 
 function renderTaskTime() {
@@ -588,17 +743,30 @@ function renderTaskTime() {
   renderWizardSteps(4);
   const form = document.querySelector('#scheduleForm');
   const draft = state.taskDraft;
-  const {timing, scheduledAt, allowDealer} = form.elements;
-  timing.value = draft.timing || (draft.type === '延期推送' ? '定时发送' : '立即发送');
-  scheduledAt.value = draft.scheduledAt || '';
-  allowDealer.value = draft.allowDealer || '否';
+  const {timing, sendDate, sendTime, repeat, random, limitDays, allowDealer} = form.elements;
+  const scheduledFields = form.querySelector('#scheduledFields');
+  const now = new Date();
+  const localTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  timing.value = draft.timing || '定时发送';
+  [sendDate.value, sendTime.value] = (draft.scheduledAt || localTime).split('T');
+  repeat.disabled = !draft.target || !['settlementLookbackDays', 'returnLookbackDays'].some(
+    key => Number(draft.target.get(key)) === 1
+  );
+  repeat.checked = !repeat.disabled && !!draft.repeat;
+  random.checked = !!draft.random;
+  limitDays.value = draft.limitDays || '';
+  allowDealer.checked = draft.allowDealer === '是';
+  bindQuotaSettings(form, draft);
   function syncSchedule() {
     const scheduled = timing.value === '定时发送';
-    form.querySelector('#scheduledFields').hidden = !scheduled;
-    scheduledAt.disabled = !scheduled;
+    scheduledFields.hidden = !scheduled;
+    scheduledFields.querySelector('fieldset').disabled = !scheduled;
     draft.timing = timing.value;
-    draft.scheduledAt = scheduledAt.value;
-    draft.allowDealer = allowDealer.value;
+    draft.scheduledAt = sendDate.value + 'T' + sendTime.value;
+    draft.repeat = repeat.checked;
+    draft.random = random.checked;
+    draft.limitDays = limitDays.value;
+    draft.allowDealer = allowDealer.checked ? '是' : '否';
   }
   syncSchedule();
   form.addEventListener('change', syncSchedule);
@@ -630,7 +798,7 @@ function otherTargetFilters(target) {
   ].filter(([, value]) => value);
 }
 
-function exampleConfirmation() {
+function exampleTaskDraft() {
   const target = new FormData();
   target.set('type', '保客');
   target.set('eventType', '维修事件');
@@ -639,9 +807,35 @@ function exampleConfirmation() {
   }
   return {
     name: '测试', questionnaire: questionnaireOptions.find(([id]) => id === 1280), target,
-    method: '服务号模板信息', template: '服务预约通知', timing: '定时发送',
+    channels: ['微信'], template: '服务预约通知', timing: '定时发送',
     scheduledAt: '2026-12-17T14:09', allowDealer: '否'
   };
+}
+
+function confirmDelivery(draft) {
+  const channels = draft.channels || ['微信'];
+  const wechat = channels.includes('微信');
+  const retries = draft.retries || [];
+  const labels = {
+    failureSms: '推送失败时推送短信', reviewSms: '未点评时重新推送短信',
+    failureApp: '推送失败时推送APP PUSH消息', reviewApp: '未点评时重新推送APP PUSH消息'
+  };
+  const method = channels.map(name => name === '微信' ? '服务号模板信息' : name).join('、');
+  const fields = [['推送方式', method]];
+  if (wechat) fields.push(['模板', draft.template]);
+  if (retries.length) fields.push(['补发设置', retries.map(key => labels[key]).join('、')]);
+  setRuleFields(content.querySelector('#confirmDelivery'), fields);
+  const container = content.querySelector('#confirmMessage');
+  if (wechat) renderTemplateMessage(container, draft);
+  function appendMessage(title, text) {
+    const block = document.createElement('div');
+    block.textContent = title + '：' + (text || '未设置');
+    container.append(block);
+  }
+  if (channels.includes('短信') || retries.some(key => key.endsWith('Sms'))) appendMessage('短信', draft.smsText);
+  if (channels.includes('APP PUSH消息') || retries.some(key => key.endsWith('App'))) {
+    appendMessage('APP PUSH消息', [draft.appTitle, draft.appText].filter(Boolean).join('\n'));
+  }
 }
 
 function renderTaskConfirm() {
@@ -660,19 +854,20 @@ function renderTaskConfirm() {
   const details = content.querySelector('#confirmFilters');
   details.hidden = !filters.length;
   setRuleFields(details.querySelector('dl'), filters);
-  setRuleFields(content.querySelector('#confirmDelivery'), [
-    ['推送方式', draft.method], ['模板', draft.template]
-  ]);
-  const message = (draft.messages && draft.messages[draft.template]) || {};
-  content.querySelector('#confirmMessage').textContent = (messageTemplates[draft.template] || [])
-    .map(key => key + '：' + (message[key] || '')).join('\n');
+  confirmDelivery(draft);
   setRuleFields(content.querySelector('#confirmTiming'), [['推送时间', draft.timing]]);
   if (draft.timing === '定时发送' && draft.scheduledAt) {
     const time = content.querySelector('#confirmTime');
     time.hidden = false;
     time.textContent = '时间：' + draft.scheduledAt.replace('T', ' ').replace(/-/g, '/');
+    if (draft.repeat) time.append('\n循环推送：是');
+    if (draft.random) time.append('\n随机推送：是');
   }
-  setRuleFields(content.querySelector('#confirmPermission'), [['是否允许专营店查看推送数据', draft.allowDealer]]);
+  const limits = [];
+  if (draft.limitDays) limits.push(['推送限制', draft.limitDays + ' 天内，同一任务的每个 VIN、微信号、手机号仅推送一次']);
+  limits.push(['是否允许专营店查看推送数据', draft.allowDealer]);
+  if (draft.quota) limits.push(['定量推送', draft.batches.map(row => row.time + ' 分配 ' + row.amount + ' 人').join('、')]);
+  setRuleFields(content.querySelector('#confirmPermission'), limits);
 }
 
 function parseDealerList(csv) {
@@ -816,14 +1011,16 @@ function navigate(page, params = {}, updateHistory = true) {
 }
 
 function renderPage(page, params) {
+  toast.classList.remove('show');
+  if (params.id === 'demo' && ['task-method', 'task-time', 'task-confirm'].includes(page) && !state.taskDraft.target) {
+    state.taskDraft = exampleTaskDraft();
+  }
   if (page === 'new-task') renderNewTask();
   else if (page === 'task-content' || page === 'target') renderTarget();
   else if (page === 'task-method') renderTaskMethod();
   else if (page === 'task-time') renderTaskTime();
-  else if (page === 'task-confirm') {
-    if (params.id === 'demo' && !state.taskDraft.target) state.taskDraft = exampleConfirmation();
-    renderTaskConfirm();
-  } else if (page === 'task-done') {
+  else if (page === 'task-confirm') renderTaskConfirm();
+  else if (page === 'task-done') {
     pageTemplate('task-done');
     setActiveNav('tasks');
     renderWizardSteps(6);
