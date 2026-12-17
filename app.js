@@ -69,7 +69,7 @@ const returnBusinessCategories = ['正常维修', '定期保养', '保险', '保
 const detailGroups = [
   ['推送消息',['推送id','推送任务id','推送渠道','推送状态','推送时间','该推送是否被忽略','错误信息']],
   ['微信个人信息',['unionId','one_id','E3S用户姓名','E3S手机号码','会员系统姓名','会员系统手机号码']],
-  ['车主个人信息',['客户名称','车主手机号','车主性别','车主年龄','身份证地址','车牌号','车辆VIN码','车辆品牌','订单类型','是否认证','认证时间','是否投诉用户','厂家卡级别','厂家卡级别','是否勾选感心服务','是否与车联网用户','回厂时间']],
+  ['车主个人信息',['客户名称','车主手机号','车主性别','车主年龄','身份证地址','车牌号','车辆VIN码','车辆品牌','订单类型','是否认证','认证时间','是否投诉用户','厂家卡级别','是否勾选感心服务','是否5年双保用户','回厂时间']],
   orderServiceGroup,
   ['报修人信息',['报修人姓名','报修人电话','报修人时间']],
   ['保险事件',['结算状态','维修结算单编号','维修结算日期','维修结算专营店简称','维修结算专营店编码','维修专营店品牌','服务单号','行驶里程数','服务顾问','业务类型','是否二网客户','是否星光星期五','是否服务快捷','服务快捷','SA工号','应收费用','实收费用','交车日期','商业险保单号','商业险签单日期','商业险起保日期','商业险终保日期','商业险保险公司','承保性质','保险代办方式','续保状态','是否事故车','理赔状态','随付保险公司','事故责任','出险日期','接车日期','定损日期','完工日期']]
@@ -82,6 +82,7 @@ const reviewDetailGroups = [
   orderServiceGroup,
   ['报修人信息',['报修人姓名','报修人电话','报修人时间','结算状态','维修结算单编号','维修结算日期','维修结算专营店简称','维修结算专营店编码','维修专营店品牌','服务单号','行驶里程数','服务顾问','业务类型','是否二网客户','是否星光星期五','是否服务快线','服务快线','SA工号','应收费用','实收费用','交车日期']],
   ['保险事件',['商业险保单号','商业险签单日期','商业险起保日期','商业险终保日期','商业险投保公司','承保性质','保险代办方式','续保状态','是否事故车','理赔状态','理赔状态','赔付保险公司','事故责任','出险日期','接车日期','定损日期','完工日期']],
+  [null, ['领券状态', '领券时间', '领券异常']],
   ['问卷答案详情',['整体体验：','维修时长：','费用解释：','客休服务：','服务态度：','标签题','填空题','专营店一次性解决了车辆的所有问题：','多选题','填空题','被关联的十分题','被关联的十分题','被关联的三分题','被关联的五分题','被关联的五分题','被关联关联的五分题','单项填空题（1~10字）','单选题（选否出现填空题）','被单选题关联的填空题（1~1000字）','单选题（选否出现单项填空题）','单项填空题','文件上传题（最大上传9个）','评分题（3分显示关联的问卷上传题）','文件上传题（最大上传9个）']]
 ];
 
@@ -148,6 +149,8 @@ const reviewDetailRow = {
   点评时间: '2026-12-08 16:09:27',
   申诉结果: '有效点评',
   该推送是否被忽略: '0',
+  领券状态: '--',
+  领券异常: '--',
   answers: [
     '5','4','3','2','1','休息区体验','希望增加座椅','否','主动沟通、交车说明','维修进度提醒',
     '10','9','3','4','4','4','服务满意','是','希望缩短等待时间','否','建议增加提醒','__IMAGE__','5','__IMAGE__'
@@ -503,7 +506,7 @@ function renderReviewDetail(params={}) {
 
 function renderDetailTable(prefix, groups, records, filename) {
   const columns = groups.flatMap(([group, labels]) => labels.map((label, index) => ({
-    label, answerIndex: group === '问卷答案详情' ? index : null
+    label, group, answerIndex: group === '问卷答案详情' ? index : null
   })));
   const headers = document.querySelector(`#${prefix}Head`);
   const tbody = document.querySelector(`#${prefix}Rows`);
@@ -516,8 +519,16 @@ function renderDetailTable(prefix, groups, records, filename) {
   const values = record => columns.map(column => (
     column.answerIndex === null ? record[column.label] : record.answers[column.answerIndex]
   ) || '-');
-  headers.innerHTML = `<tr><th rowspan="2">序号</th>${groups.map(([group, labels]) => `<th colspan="${labels.length}">${group}</th>`).join('')}</tr>
-    <tr>${columns.map(column => `<th class="${cellClass(column)}">${column.label}</th>`).join('')}</tr>`;
+  const topHeaders = groups.map(([group, labels]) => {
+    if (group === null) {
+      return labels.map(label => `<th scope="col" rowspan="2">${label}</th>`).join('');
+    }
+    return `<th colspan="${labels.length}">${group}</th>`;
+  }).join('');
+  const groupedHeaders = columns.filter(column => column.group !== null).map(column =>
+    `<th scope="col" class="${cellClass(column)}">${column.label}</th>`
+  ).join('');
+  headers.innerHTML = `<tr><th scope="col" rowspan="2">序号</th>${topHeaders}</tr><tr>${groupedHeaders}</tr>`;
 
   let filtered = records;
   const draw = () => {
