@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="WCIP 微信客户调研平台演示原型" />
     <title>WCIP 微信客户调研平台</title>
-    <link rel="stylesheet" href="styles.css?v=task-rules-1" />
+    <link rel="stylesheet" href="styles.css?v=task-confirm-1" />
   </head>
   <body>
     <div class="app-shell">
@@ -143,40 +143,40 @@
       <section class="page page-target" aria-label="选择推送对象">
         <div data-wizard="2"></div>
         <form class="target-card" id="targetForm">
-          <div class="target-type"><b>* 推送对象：</b><label><input type="radio" name="type" checked /> 保客</label><label><input type="radio" name="type" /> 潜客</label><label><input type="radio" name="type" /> 固定名单</label></div>
+          <div class="target-type"><b>* 推送对象：</b><label><input type="radio" name="type" value="保客" checked /> 保客</label><label><input type="radio" name="type" value="潜客" /> 潜客</label><label><input type="radio" name="type" value="固定名单" /> 固定名单</label></div>
           <div class="section-title"><span>基础人群条件</span></div>
           <div class="form-grid">
-            <label class="field-label">性别：</label><div class="control inline"><label><input type="checkbox" /> 男</label><label><input type="checkbox" /> 女</label></div>
-            <label class="field-label">厂家卡级别：</label><div class="control inline wrap"><label><input type="checkbox" /> 会员普卡</label><label><input type="checkbox" /> 体验卡</label><label><input type="checkbox" /> 黑卡</label><label><input type="checkbox" /> 员工卡</label><label><input type="checkbox" /> 铂金卡</label><label><input type="checkbox" /> 会员金卡</label><label><input type="checkbox" /> 会员银卡</label><label><input type="checkbox" /> 会员普卡（启辰）</label><label><input type="checkbox" /> 会员金卡（启辰）</label><label><input type="checkbox" /> 会员银卡（启辰）</label><label><input type="checkbox" /> 会员卡（启辰）</label></div>
-            <label class="field-label">年龄：</label><div class="control range"><input placeholder="请输入" inputmode="numeric" /><span>至</span><input placeholder="请输入" inputmode="numeric" /></div>
-            <label class="field-label">身份证地址：</label><div class="control"><select><option>请选择</option><option>北京市</option><option>上海市</option><option>广东省</option></select><button type="button" class="dash-button">＋ 添加身份证地址</button></div>
-            <label class="field-label">车系：</label><div class="control"><select><option>请选择</option><option>轩逸</option><option>天籁</option><option>逍客</option><option>奇骏</option></select></div>
+            <label class="field-label">性别：</label><div class="control inline"><label><input type="checkbox" name="gender" value="男" /> 男</label><label><input type="checkbox" name="gender" value="女" /> 女</label></div>
+            <label class="field-label">厂家卡级别：</label><div class="control inline wrap"><label><input type="checkbox" name="card" value="会员普卡" /> 会员普卡</label><label><input type="checkbox" name="card" value="体验卡" /> 体验卡</label><label><input type="checkbox" name="card" value="黑卡" /> 黑卡</label><label><input type="checkbox" name="card" value="员工卡" /> 员工卡</label><label><input type="checkbox" name="card" value="铂金卡" /> 铂金卡</label><label><input type="checkbox" name="card" value="会员金卡" /> 会员金卡</label><label><input type="checkbox" name="card" value="会员银卡" /> 会员银卡</label><label><input type="checkbox" name="card" value="会员普卡（启辰）" /> 会员普卡（启辰）</label><label><input type="checkbox" name="card" value="会员金卡（启辰）" /> 会员金卡（启辰）</label><label><input type="checkbox" name="card" value="会员银卡（启辰）" /> 会员银卡（启辰）</label><label><input type="checkbox" name="card" value="会员卡（启辰）" /> 会员卡（启辰）</label></div>
+            <label class="field-label">年龄：</label><div class="control range"><input name="minAge" placeholder="请输入" inputmode="numeric" /><span>至</span><input name="maxAge" placeholder="请输入" inputmode="numeric" /></div>
+            <label class="field-label">身份证地址：</label><div class="control"><select name="address"><option value="">请选择</option><option>北京市</option><option>上海市</option><option>广东省</option></select><button type="button" class="dash-button">＋ 添加身份证地址</button></div>
+            <label class="field-label">车系：</label><div class="control"><select name="series"><option value="">请选择</option><option>轩逸</option><option>天籁</option><option>逍客</option><option>奇骏</option></select></div>
             <span class="field-label" id="excludeModelsLabel">剔除：</span>
             <div class="control inline wrap model-exclusions" role="group" aria-labelledby="excludeModelsLabel">
               <label><input type="checkbox" name="excludedModels" value="Ariya" /> Ariya</label>
               <label><input type="checkbox" name="excludedModels" value="NEV" /> 默认剔除 NEV 车系（包含天籁华为、NX8、NX7、N7、N6、探陆 HR531）</label>
             </div>
-            <label class="field-label">车型：</label><div class="control"><select><option>请选择</option><option>经典款</option><option>智享版</option><option>旗舰版</option></select></div>
+            <label class="field-label">车型：</label><div class="control"><select name="model"><option value="">请选择</option><option>经典款</option><option>智享版</option><option>旗舰版</option></select></div>
             <span class="field-label" id="vinSuffixLabel">VIN尾号：</span><div class="control inline digits" role="group" aria-labelledby="vinSuffixLabel" data-digit-name="vinSuffix"></div>
-            <label class="field-label">订单类型：</label><div class="control inline wrap"><label><input type="checkbox" /> 一般客户订单-一般销售订单</label><label><input type="checkbox" /> 一般客户订单-二级网点</label><label><input type="checkbox" /> 大客户订单</label><label><input type="checkbox" name="orderType" value="NULL" /> NULL</label><label><input type="checkbox" /> 调拨销售</label></div>
+            <label class="field-label">订单类型：</label><div class="control inline wrap"><label><input type="checkbox" name="orderType" value="一般客户订单-一般销售订单" /> 一般客户订单-一般销售订单</label><label><input type="checkbox" name="orderType" value="一般客户订单-二级网点" /> 一般客户订单-二级网点</label><label><input type="checkbox" name="orderType" value="大客户订单" /> 大客户订单</label><label><input type="checkbox" name="orderType" value="NULL" /> NULL</label><label><input type="checkbox" name="orderType" value="调拨销售" /> 调拨销售</label></div>
           </div>
 
           <div class="section-title new-fields"><span>订单与服务属性</span><em>新增字段</em></div>
           <div class="form-grid highlighted-fields">
-            <label class="field-label">上门取送车：</label><div class="control inline"><label><input type="radio" name="pickup" /> 是</label><label><input type="radio" name="pickup" /> 否</label></div>
-            <label class="field-label">是否预约：</label><div class="control inline"><label><input type="radio" name="booking" /> 是</label><label><input type="radio" name="booking" /> 否</label></div>
-            <label class="field-label">是否车牌识别：</label><div class="control inline"><label><input type="radio" name="plate" /> 是</label><label><input type="radio" name="plate" /> 否</label></div>
-            <label class="field-label">是否商城订单：</label><div class="control inline"><label><input type="radio" name="mallOrder" /> 是</label><label><input type="radio" name="mallOrder" /> 否</label></div>
-            <label class="field-label">商城订单渠道：</label><div class="control"><select><option>请选择</option><option>抖音电商</option><option>日产小程序</option><option>日产官网</option></select></div>
-            <label class="field-label">商城订单来源：</label><div class="control inline"><label><input type="checkbox" /> 公域</label><label><input type="checkbox" /> 私域</label></div>
-            <label class="field-label">新业务类别名称：</label><div class="control"><select><option>请选择</option><option>保养</option><option>保修</option><option>事故维修</option><option>一般维修</option></select></div>
-            <label class="field-label">最大新业务类别名称：</label><div class="control"><select><option>请选择</option><option>保养</option><option>保修</option><option>事故维修</option><option>一般维修</option></select></div>
+            <span class="field-label" id="pickupLabel">上门取送车：</span><div class="control inline" role="group" aria-labelledby="pickupLabel"><label><input type="radio" name="pickup" value="是" /> 是</label><label><input type="radio" name="pickup" value="否" /> 否</label></div>
+            <span class="field-label" id="bookingLabel">是否预约：</span><div class="control inline" role="group" aria-labelledby="bookingLabel"><label><input type="radio" name="booking" value="是" /> 是</label><label><input type="radio" name="booking" value="否" /> 否</label></div>
+            <span class="field-label" id="plateLabel">是否车牌识别：</span><div class="control inline" role="group" aria-labelledby="plateLabel"><label><input type="radio" name="plate" value="是" /> 是</label><label><input type="radio" name="plate" value="否" /> 否</label></div>
+            <span class="field-label" id="mallOrderLabel">是否商城订单：</span><div class="control inline" role="group" aria-labelledby="mallOrderLabel"><label><input type="radio" name="mallOrder" value="是" /> 是</label><label><input type="radio" name="mallOrder" value="否" /> 否</label></div>
+            <label class="field-label" for="mallChannel">商城订单渠道：</label><div class="control"><select id="mallChannel" name="mallChannel"><option value="">请选择</option><option>抖音电商</option><option>日产小程序</option><option>日产官网</option></select></div>
+            <span class="field-label" id="mallSourceLabel">商城订单来源：</span><div class="control inline" role="group" aria-labelledby="mallSourceLabel"><label><input type="checkbox" name="mallSource" value="公域" /> 公域</label><label><input type="checkbox" name="mallSource" value="私域" /> 私域</label></div>
+            <label class="field-label" for="businessCategory">新业务类别名称：</label><div class="control"><select id="businessCategory" name="businessCategory"><option value="">请选择</option><option>保养</option><option>保修</option><option>事故维修</option><option>一般维修</option></select></div>
+            <label class="field-label" for="maxBusinessCategory">最大新业务类别名称：</label><div class="control"><select id="maxBusinessCategory" name="maxBusinessCategory"><option value="">请选择</option><option>保养</option><option>保修</option><option>事故维修</option><option>一般维修</option></select></div>
           </div>
 
           <div class="section-title"><span>维修与用户条件</span></div>
           <div class="form-grid">
-            <label class="field-label">事件类型：</label><div class="control inline"><label><input type="checkbox" checked /> 维修事件</label><label><input type="checkbox" /> 保险事件</label></div>
-            <label class="field-label">维修专营店品牌：</label><div class="control inline"><label><input type="checkbox" /> 日产</label><label><input type="checkbox" /> 启辰</label></div>
+            <label class="field-label">事件类型：</label><div class="control inline"><label><input type="checkbox" name="eventType" value="维修事件" checked /> 维修事件</label><label><input type="checkbox" name="eventType" value="保险事件" /> 保险事件</label></div>
+            <label class="field-label">维修专营店品牌：</label><div class="control inline"><label><input type="checkbox" name="dealerBrand" value="日产" /> 日产</label><label><input type="checkbox" name="dealerBrand" value="启辰" /> 启辰</label></div>
             <label class="field-label" for="targetDealer">维修结算专营店：</label>
             <div class="control">
               <select id="targetDealer" name="targetDealer"><option value="">请选择专营店</option><option>演示专营店 A</option><option>演示专营店 B</option></select>
@@ -196,7 +196,7 @@
                 <span>日新增维修数据</span>
               </div>
             </div>
-            <label class="field-label">维修结算状态：</label><div class="control inline"><label><input type="checkbox" /> 已结清</label><label><input type="checkbox" /> 已结算</label><label><input type="checkbox" /> 未结算</label></div>
+            <label class="field-label">维修结算状态：</label><div class="control inline"><label><input type="checkbox" name="settlementStatus" value="已结清" /> 已结清</label><label><input type="checkbox" name="settlementStatus" value="已结算" /> 已结算</label><label><input type="checkbox" name="settlementStatus" value="未结算" /> 未结算</label></div>
             <span class="field-label" id="settlementSuffixLabel">维修结算单尾号：</span><div class="control inline digits" role="group" aria-labelledby="settlementSuffixLabel" data-digit-name="settlementSuffix"></div>
             <span class="field-label" id="returnDatesLabel">维修回厂时间：</span>
             <div class="control" role="group" aria-labelledby="returnDatesLabel">
@@ -215,15 +215,101 @@
                 <div class="picker-options" id="returnBusinessOptions" role="listbox" aria-label="回厂业务类别选项" hidden></div>
               </div>
             </div>
-            <label class="field-label">是否勾选感心服务：</label><div class="control inline"><label><input type="radio" name="care" /> 是</label><label><input type="radio" name="care" /> 否</label></div>
-            <label class="field-label">是否认证用户：</label><div class="control inline"><label><input type="radio" name="verified" /> 是</label><label><input type="radio" name="verified" /> 否</label><small>不选择默认拉取全部数据（包含已认证和未认证数据）</small></div>
-            <label class="field-label">是否二网用户：</label><div class="control inline"><label><input type="radio" name="secondNet" /> 是</label><label><input type="radio" name="secondNet" /> 否</label></div>
-            <span class="field-label" id="starlightFridayLabel">是否星光星期五：</span><div class="control inline" role="group" aria-labelledby="starlightFridayLabel"><label><input type="radio" name="starlightFriday" value="yes" /> 是</label><label><input type="radio" name="starlightFriday" value="no" /> 否</label></div>
-            <label class="field-label">行驶里程：</label><div class="control"><label class="switch"><input type="checkbox" /><span></span>关</label></div>
-            <label class="field-label">是否投诉用户：</label><div class="control inline"><label><input type="radio" name="complaint" /> 是</label><label><input type="radio" name="complaint" /> 否</label></div>
+            <label class="field-label">是否勾选感心服务：</label><div class="control inline"><label><input type="radio" name="care" value="是" /> 是</label><label><input type="radio" name="care" value="否" /> 否</label></div>
+            <label class="field-label">是否认证用户：</label><div class="control inline"><label><input type="radio" name="verified" value="是" /> 是</label><label><input type="radio" name="verified" value="否" /> 否</label><small>不选择默认拉取全部数据（包含已认证和未认证数据）</small></div>
+            <label class="field-label">是否二网用户：</label><div class="control inline"><label><input type="radio" name="secondNet" value="是" /> 是</label><label><input type="radio" name="secondNet" value="否" /> 否</label></div>
+            <span class="field-label" id="starlightFridayLabel">是否星光星期五：</span><div class="control inline" role="group" aria-labelledby="starlightFridayLabel"><label><input type="radio" name="starlightFriday" value="是" /> 是</label><label><input type="radio" name="starlightFriday" value="否" /> 否</label></div>
+            <label class="field-label">行驶里程：</label><div class="control"><label class="switch"><input type="checkbox" name="mileage" value="开" aria-label="行驶里程" /><span></span></label></div>
+            <label class="field-label">是否投诉用户：</label><div class="control inline"><label><input type="radio" name="complaint" value="是" /> 是</label><label><input type="radio" name="complaint" value="否" /> 否</label></div>
           </div>
           <div class="form-actions"><button type="button" class="secondary-btn" data-page="new-task">上一步</button><button type="submit" class="primary-btn">下一步</button></div>
         </form>
+      </section>
+    </template>
+
+    <template id="task-method-template">
+      <section class="page task-content-page" aria-label="选择推送方式">
+        <div data-wizard></div>
+        <form class="card delivery-form" id="methodForm">
+          <div class="delivery-grid">
+            <span class="field-label"><span class="required-mark">*</span> 推送方式：</span>
+            <label><input type="radio" name="method" value="服务号模板信息" checked /> 服务号模板信息</label>
+            <label for="messageTemplate" class="field-label">模板：</label>
+            <select id="messageTemplate" name="template">
+              <option>服务预约通知</option><option>服务评价提醒</option>
+            </select>
+            <div id="messageFields"></div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="secondary-btn" data-page="task-content">上一步</button>
+            <button type="submit" class="primary-btn">下一步</button>
+          </div>
+        </form>
+      </section>
+    </template>
+
+    <template id="task-time-template">
+      <section class="page task-content-page" aria-label="选择推送时间">
+        <div data-wizard></div>
+        <form class="card delivery-form" id="scheduleForm">
+          <div class="delivery-grid">
+            <span class="field-label" id="timingLabel"><span class="required-mark">*</span> 推送时间：</span>
+            <div class="control inline" role="group" aria-labelledby="timingLabel">
+              <label><input type="radio" name="timing" value="立即发送" checked /> 立即发送</label>
+              <label><input type="radio" name="timing" value="定时发送" /> 定时发送</label>
+            </div>
+            <div id="scheduledFields" hidden>
+              <label class="field-label" for="scheduledAt">时间：</label>
+              <input type="datetime-local" name="scheduledAt" id="scheduledAt" required disabled />
+            </div>
+            <span class="field-label" id="allowDealerLabel">是否允许专营店查看推送数据：</span>
+            <div class="control inline" role="group" aria-labelledby="allowDealerLabel">
+              <label><input type="radio" name="allowDealer" value="是" /> 是</label>
+              <label><input type="radio" name="allowDealer" value="否" checked /> 否</label>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="secondary-btn" data-page="task-method">上一步</button>
+            <button type="submit" class="primary-btn">下一步</button>
+          </div>
+        </form>
+      </section>
+    </template>
+
+    <template id="task-confirm-template">
+      <section class="page task-content-page" aria-label="确认信息">
+        <div data-wizard></div>
+        <div class="card task-confirm">
+          <dl class="confirm-lines required-lines" id="confirmOverview"></dl>
+          <section class="confirm-target" aria-labelledby="confirmOrderTitle">
+            <h2 id="confirmOrderTitle">订单与服务属性</h2>
+            <dl class="confirm-fields" id="confirmOrder"></dl>
+            <details id="confirmFilters">
+              <summary>其他筛选条件</summary>
+              <dl class="confirm-fields"></dl>
+            </details>
+          </section>
+          <dl class="confirm-lines" id="confirmDelivery"></dl>
+          <div class="confirm-message" id="confirmMessage" aria-label="模板消息预览"></div>
+          <dl class="confirm-lines" id="confirmTiming"></dl>
+          <div id="confirmTime" hidden></div>
+          <dl class="confirm-lines" id="confirmPermission"></dl>
+          <div class="form-actions">
+            <button type="button" class="secondary-btn" data-page="task-time">上一步</button>
+            <button type="button" class="primary-btn" data-page="task-done">下一步</button>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <template id="task-done-template">
+      <section class="page task-content-page" aria-label="完成">
+        <div data-wizard></div>
+        <div class="card task-done">
+          <h2>演示完成</h2>
+          <p>本次演示未创建实际任务，也未发送消息。</p>
+          <button type="button" class="primary-btn" data-page="tasks">返回任务列表</button>
+        </div>
       </section>
     </template>
 
@@ -303,6 +389,6 @@
     </template>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="app.js?v=task-rules-1"></script>
+    <script src="app.js?v=task-confirm-1"></script>
   </body>
 </html>

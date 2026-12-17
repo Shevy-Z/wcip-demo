@@ -136,6 +136,37 @@ tr:hover td { background: #fafcff; }
 .step.current i { color: white; border-color: var(--blue); background: var(--blue); }
 .step.done { color: #333; }
 .step.done i { color: var(--blue); border-color: var(--blue); background: white; }
+.step.done::after { background: var(--blue); }
+.delivery-form, .task-done { padding: 72px 24px 52px; }
+.delivery-grid { display: grid; grid-template-columns: max-content minmax(280px, 360px); justify-content: center; align-items: center; gap: 20px 10px; }
+.delivery-grid > label:not(.field-label) { display: flex; align-items: center; gap: 7px; }
+#messageFields, #scheduledFields:not([hidden]) { display: contents; }
+.task-confirm { padding: 60px 0 40px; font-size: 14px; line-height: 22px; }
+.confirm-lines { width: 90%; margin: 0 auto; display: grid; gap: 20px; text-align: center; overflow-wrap: anywhere; }
+.confirm-lines dt, .confirm-lines dd { display: inline; margin: 0; }
+.confirm-lines dt::after { content: "："; }
+.required-lines dt::before, #confirmDelivery > div:first-child dt::before, #confirmTiming dt::before { content: "*"; color: #ee2525; margin-right: 2px; }
+.confirm-lines dd { color: #60656d; }
+#confirmOverview > div:not(:last-child) dd, #confirmPermission dd { color: inherit; }
+.confirm-target, #confirmTime, .confirm-message { border: 1px solid #373b41; padding: 20px; width: max(60%, 620px); margin: 20px auto 40px; overflow-wrap: anywhere; }
+.confirm-target h2 { font-size: 15px; margin: 0 0 14px; }
+.confirm-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 0; }
+.confirm-fields > div { display: flex; gap: 6px; }
+.confirm-fields dt { flex-shrink: 0; color: #60656d; }
+.confirm-fields dt::after { content: "："; }
+.confirm-fields dd { margin: 0; min-width: 0; }
+#confirmFilters { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+#confirmFilters summary { cursor: pointer; color: var(--blue); width: fit-content; }
+#confirmFilters[open] summary { margin-bottom: 12px; }
+#confirmDelivery { gap: 40px; }
+.confirm-message { width: 90%; margin-top: 40px; min-height: 148px; padding-top: 30px; white-space: pre-wrap; }
+#confirmTime { margin: 10px auto 0; }
+#confirmPermission { margin-top: 50px; }
+.task-confirm .form-actions { margin-top: 60px; gap: 20px; }
+.task-confirm .form-actions button { min-width: 80px; padding: 0 15px; font-size: 16px; }
+.task-done { text-align: center; }
+.task-done h2 { font-size: 20px; margin: 0; }
+.task-done p { color: #60656d; margin: 16px 0 32px; }
 .target-card { background: white; border: 1px solid #d9dee4; padding: 0 8% 60px; }
 .target-type { min-height: 96px; display: flex; align-items: center; justify-content: center; gap: 24px; border-bottom: 1px solid #e2e5e9; }
 .target-type b::first-letter { color: red; }
@@ -166,7 +197,10 @@ input[type=checkbox],input[type=radio] { width: 19px; height: 19px; padding: 0; 
 .upload-row { display: flex; max-width: 620px; }
 .upload-row button { flex: 1; }
 .switch { display: flex; align-items: center; gap: 7px; }
-.switch input { display: none; }
+.switch input { position: absolute; opacity: 0; }
+.switch input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 3px; }
+.switch::after { content: "关"; }
+.switch:has(input:checked)::after { content: "开"; }
 .switch span { width: 46px; height: 24px; border-radius: 15px; background: #c7cbd0; position: relative; }
 .switch span::after { content:""; width: 20px; height: 20px; border-radius: 50%; background: white; position: absolute; left: 2px; top: 2px; transition: .2s; }
 .switch input:checked + span { background: var(--blue); }

@@ -59,11 +59,12 @@ const taskData = [
   })
 ];
 
-const orderServiceGroup = [
-  '订单与服务属性',
-  ['上门取送车', '是否预约', '是否车牌识别', '是否商城订单', '商城订单渠道', '商城订单来源',
-    '新业务类别名称', '最大新业务类别名称']
-];
+const orderServiceFields = {
+  pickup: '上门取送车', booking: '是否预约', plate: '是否车牌识别', mallOrder: '是否商城订单',
+  mallChannel: '商城订单渠道', mallSource: '商城订单来源',
+  businessCategory: '新业务类别名称', maxBusinessCategory: '最大新业务类别名称'
+};
+const orderServiceGroup = ['订单与服务属性', Object.values(orderServiceFields)];
 
 const taskRuleExamples = {
   2538: {order: {上门取送车: '是'}},
@@ -496,11 +497,24 @@ function renderTarget() {
   setActiveNav('tasks');
   renderWizardSteps(2);
   const form = document.querySelector('#targetForm');
+  const draft = state.taskDraft;
+  const remember = () => { draft.target = new FormData(form); };
   for (const group of form.querySelectorAll('[data-digit-name]')) {
     const name = group.dataset.digitName;
     group.innerHTML = Array.from('1234567890', digit =>
       `<label><input type="checkbox" name="${name}" value="${digit}" /> ${digit}</label>`
     ).join('');
+  }
+  bindTargetDealerControls(form, draft);
+  if (draft.target) {
+    for (const field of form.elements) {
+      if (!field.name) continue;
+      if (field.type === 'checkbox' || field.type === 'radio') {
+        field.checked = draft.target.getAll(field.name).includes(field.value);
+      } else {
+        field.value = draft.target.get(field.name) || '';
+      }
+    }
   }
   for (const toggle of form.querySelectorAll('[data-lookback]')) {
     const days = document.getElementById(toggle.dataset.lookback);
@@ -515,15 +529,150 @@ function renderTarget() {
     returnBusinessCategories,
     {
       emptyText: '没有匹配的业务类别',
+      initialSelection: categoryValue.value,
       restoreOnBlur: true,
-      onChange: option => { categoryValue.value = option || ''; }
+      onChange: option => { categoryValue.value = option || ''; remember(); }
     }
   );
-  bindTargetDealerControls(form);
+  form.addEventListener('change', remember);
   form.addEventListener('submit', event => {
     event.preventDefault();
-    showToast('演示流程到此为止');
+    remember();
+    navigate('task-method');
   });
+}
+
+const messageTemplates = {
+  服务预约通知: ['预约', '预约时间', '预约结果'],
+  服务评价提醒: ['标题', '订单编号', '服务时间', '备注']
+};
+
+function renderTaskMethod() {
+  pageTemplate('task-method');
+  setActiveNav('tasks');
+  renderWizardSteps(3);
+  const form = document.querySelector('#methodForm');
+  const draft = state.taskDraft;
+  const picker = form.elements.template;
+  const fields = form.querySelector('#messageFields');
+  picker.value = draft.template || '服务预约通知';
+  if (!draft.messages) draft.messages = {};
+  function drawFields() {
+    draft.template = picker.value;
+    if (!draft.messages[picker.value]) draft.messages[picker.value] = {};
+    const message = draft.messages[picker.value];
+    fields.replaceChildren();
+    for (const key of messageTemplates[picker.value]) {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.id = label.htmlFor = 'message-' + key;
+      label.className = 'field-label';
+      label.textContent = key + '：';
+      input.value = message[key] || '';
+      input.addEventListener('input', () => { message[key] = input.value; });
+      fields.append(label, input);
+    }
+  }
+  drawFields();
+  picker.addEventListener('change', drawFields);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    draft.method = form.elements.method.value;
+    navigate('task-time');
+  });
+}
+
+function renderTaskTime() {
+  pageTemplate('task-time');
+  setActiveNav('tasks');
+  renderWizardSteps(4);
+  const form = document.querySelector('#scheduleForm');
+  const draft = state.taskDraft;
+  const {timing, scheduledAt, allowDealer} = form.elements;
+  timing.value = draft.timing || (draft.type === '延期推送' ? '定时发送' : '立即发送');
+  scheduledAt.value = draft.scheduledAt || '';
+  allowDealer.value = draft.allowDealer || '否';
+  function syncSchedule() {
+    const scheduled = timing.value === '定时发送';
+    form.querySelector('#scheduledFields').hidden = !scheduled;
+    scheduledAt.disabled = !scheduled;
+    draft.timing = timing.value;
+    draft.scheduledAt = scheduledAt.value;
+    draft.allowDealer = allowDealer.value;
+  }
+  syncSchedule();
+  form.addEventListener('change', syncSchedule);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    syncSchedule();
+    navigate('task-confirm');
+  });
+}
+
+function otherTargetFilters(target) {
+  const selected = key => target.getAll(key).join('、');
+  function range(start, end) {
+    const from = target.get(start), to = target.get(end);
+    return from || to ? `${from || '不限'} 至 ${to || '不限'}` : '';
+  }
+  return [
+    ['性别', selected('gender')], ['厂家卡级别', selected('card')], ['年龄', range('minAge', 'maxAge')],
+    ['身份证地址', selected('address')], ['车系', selected('series')], ['剔除', selected('excludedModels')],
+    ['车型', selected('model')], ['VIN尾号', selected('vinSuffix')], ['订单类型', selected('orderType')],
+    ['事件类型', selected('eventType')], ['维修专营店品牌', selected('dealerBrand')],
+    ['维修结算专营店', selected('targetDealer')], ['维修结算时间', range('settlementStart', 'settlementEnd')],
+    ['新增维修数据回溯天数', selected('settlementLookbackDays')], ['维修结算状态', selected('settlementStatus')],
+    ['维修结算单尾号', selected('settlementSuffix')], ['维修回厂时间', range('returnStart', 'returnEnd')],
+    ['新增回厂数据回溯天数', selected('returnLookbackDays')], ['回厂业务类别', selected('returnBusinessCategory')],
+    ['是否勾选感心服务', selected('care')], ['是否认证用户', selected('verified')],
+    ['是否二网用户', selected('secondNet')], ['是否星光星期五', selected('starlightFriday')],
+    ['行驶里程', selected('mileage')], ['是否投诉用户', selected('complaint')]
+  ].filter(([, value]) => value);
+}
+
+function exampleConfirmation() {
+  const target = new FormData();
+  target.set('type', '保客');
+  target.set('eventType', '维修事件');
+  for (const [key, label] of Object.entries(orderServiceFields)) {
+    target.set(key, exampleOrderServiceValues[0][label]);
+  }
+  return {
+    name: '测试', questionnaire: questionnaireOptions.find(([id]) => id === 1280), target,
+    method: '服务号模板信息', template: '服务预约通知', timing: '定时发送',
+    scheduledAt: '2026-12-17T14:09', allowDealer: '否'
+  };
+}
+
+function renderTaskConfirm() {
+  pageTemplate('task-confirm');
+  setActiveNav('tasks');
+  renderWizardSteps(5);
+  const draft = state.taskDraft;
+  const target = draft.target || new FormData();
+  setRuleFields(content.querySelector('#confirmOverview'), [
+    ['任务名', draft.name], ['问卷名称', draft.questionnaire && draft.questionnaire[1]], ['推送对象', target.get('type')]
+  ]);
+  setRuleFields(content.querySelector('#confirmOrder'), Object.entries(orderServiceFields).map(
+    ([key, label]) => [label, target.getAll(key).join('、')]
+  ));
+  const filters = otherTargetFilters(target);
+  const details = content.querySelector('#confirmFilters');
+  details.hidden = !filters.length;
+  setRuleFields(details.querySelector('dl'), filters);
+  setRuleFields(content.querySelector('#confirmDelivery'), [
+    ['推送方式', draft.method], ['模板', draft.template]
+  ]);
+  const message = (draft.messages && draft.messages[draft.template]) || {};
+  content.querySelector('#confirmMessage').textContent = (messageTemplates[draft.template] || [])
+    .map(key => key + '：' + (message[key] || '')).join('\n');
+  setRuleFields(content.querySelector('#confirmTiming'), [['推送时间', draft.timing]]);
+  if (draft.timing === '定时发送' && draft.scheduledAt) {
+    const time = content.querySelector('#confirmTime');
+    time.hidden = false;
+    time.textContent = '时间：' + draft.scheduledAt.replace('T', ' ').replace(/-/g, '/');
+  }
+  setRuleFields(content.querySelector('#confirmPermission'), [['是否允许专营店查看推送数据', draft.allowDealer]]);
 }
 
 function parseDealerList(csv) {
@@ -539,11 +688,18 @@ function parseDealerList(csv) {
   return uniqueNames;
 }
 
-function bindTargetDealerControls(form) {
+function bindTargetDealerControls(form, draft) {
   const select = form.querySelector('#targetDealer');
   const fileInput = form.querySelector('#targetDealerList');
   const choose = form.querySelector('#chooseDealerList');
   const status = form.querySelector('#dealerListStatus');
+  const addDealers = names => {
+    const existing = new Set(Array.from(select.options, option => option.value));
+    for (const name of names) {
+      if (!existing.has(name)) select.add(new Option(name, name));
+    }
+  };
+  addDealers(draft.dealers || []);
 
   choose.addEventListener('click', () => fileInput.click());
   form.querySelector('#downloadDealerTemplate').addEventListener('click', () => {
@@ -555,10 +711,8 @@ function bindTargetDealerControls(form) {
     choose.disabled = true;
     try {
       const names = parseDealerList(await file.text());
-      const existing = new Set(Array.from(select.options, option => option.value));
-      for (const name of names) {
-        if (!existing.has(name)) select.add(new Option(name, name));
-      }
+      draft.dealers = [...new Set([...(draft.dealers || []), ...names])];
+      addDealers(names);
       status.textContent = `已读取 ${names.length} 家专营店，可在下拉列表中选择。`;
     } catch (error) {
       status.textContent = error instanceof Error ? error.message : '读取名单失败，请检查文件。';
@@ -664,7 +818,16 @@ function navigate(page, params = {}, updateHistory = true) {
 function renderPage(page, params) {
   if (page === 'new-task') renderNewTask();
   else if (page === 'task-content' || page === 'target') renderTarget();
-  else if (page === 'review') renderReview();
+  else if (page === 'task-method') renderTaskMethod();
+  else if (page === 'task-time') renderTaskTime();
+  else if (page === 'task-confirm') {
+    if (params.id === 'demo' && !state.taskDraft.target) state.taskDraft = exampleConfirmation();
+    renderTaskConfirm();
+  } else if (page === 'task-done') {
+    pageTemplate('task-done');
+    setActiveNav('tasks');
+    renderWizardSteps(6);
+  } else if (page === 'review') renderReview();
   else if (page === 'detail') renderDetail(params);
   else if (page === 'review-detail') renderReviewDetail(params);
   else if (page === 'aftersales' || page === 'marketing') renderAftersales();
